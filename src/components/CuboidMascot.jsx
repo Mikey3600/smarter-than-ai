@@ -1,0 +1,58 @@
+import { useState } from 'react';
+
+const FACES = {
+  idle: { eyes: '--', mouth: 'w', border: 'border-neutral-700', glow: 'shadow-[0_0_24px_rgba(255,255,255,0.06)]' },
+  idleAlt: { eyes: '--', mouth: 'u', border: 'border-neutral-700', glow: 'shadow-[0_0_24px_rgba(255,255,255,0.06)]' },
+  waiting: { eyes: '"  "', mouth: 'o', border: 'border-neutral-600', glow: 'shadow-[0_0_24px_rgba(255,255,255,0.08)]' },
+  right: { eyes: '> <', mouth: 'w', border: 'border-emerald-500/70', glow: 'shadow-[0_0_28px_rgba(16,185,129,0.2)]' },
+  wrong: { eyes: '> <', mouth: 'u', border: 'border-rose-500/70', glow: 'shadow-[0_0_28px_rgba(244,63,94,0.2)]' },
+  troll: { eyes: '--', mouth: '0', border: 'border-amber-400/80', glow: 'shadow-[0_0_28px_rgba(251,191,36,0.22)]' },
+};
+
+const ANIM_CLASS = {
+  idle: 'cuboid-idle',
+  waiting: 'cuboid-waiting',
+  right: 'cuboid-right',
+  wrong: 'cuboid-wrong',
+  troll: 'cuboid-troll',
+};
+
+export default function CuboidMascot({ mood = 'idle', line = '' }) {
+  const [pokeCount, setPokeCount] = useState(0);
+
+  const faceKey = mood === 'idle' && pokeCount % 2 === 1 ? 'idleAlt' : mood;
+  const face = FACES[faceKey] || FACES.idle;
+  const anim = ANIM_CLASS[mood] || ANIM_CLASS.idle;
+
+  return (
+    <div className="flex flex-col items-center gap-3 select-none">
+      <button
+        type="button"
+        onClick={() => setPokeCount((c) => c + 1)}
+        aria-label="Cuboid Mascot"
+        className="group relative focus:outline-none cursor-pointer"
+        style={{ perspective: '600px' }}
+      >
+        {/* Top 3D bevel */}
+        <div className="mx-auto h-2 w-20 bg-neutral-900 border-t border-x border-[#262626] rounded-t-sm transform skew-x-12 translate-x-1 transition-colors" />
+        {/* Front face */}
+        <div
+          className={`relative w-24 h-20 bg-neutral-950 border ${face.border} ${face.glow} ${anim} rounded-lg flex flex-col items-center justify-center transition-all duration-200 group-hover:border-neutral-400`}
+        >
+          <span className="font-mono text-base font-bold tracking-[0.22em] text-neutral-100 leading-none">
+            {face.eyes}
+          </span>
+          <span className="font-mono text-sm font-bold text-neutral-300 mt-1.5 leading-none">
+            {face.mouth}
+          </span>
+        </div>
+      </button>
+
+      {line && (
+        <div className="max-w-xl px-4 py-2 rounded-lg bg-neutral-950 border border-[#262626] text-center">
+          <p className="text-sm text-neutral-200 font-medium leading-snug">"{line}"</p>
+        </div>
+      )}
+    </div>
+  );
+}
