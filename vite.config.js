@@ -11,6 +11,7 @@ export default defineConfig({
       registerType: 'autoUpdate',
       workbox: {
         globPatterns: ['**/*.{js,css,html,ico,png,svg,json,woff2}'],
+        globIgnores: ['**/dataset.json', '**/images/**'],
         clientsClaim: true,
         skipWaiting: true,
         cleanupOutdatedCaches: true,

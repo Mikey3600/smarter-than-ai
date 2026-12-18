@@ -22,21 +22,21 @@ export default function ScoreboardModal({ t, scoreboard, onClose }) {
                 <tr className="text-neutral-500 border-b border-[#262626]">
                   <th className="py-2 pr-2">#</th>
                   <th className="py-2 pr-2">{t.colPlayer}</th>
-                  <th className="py-2 px-2 text-right">{t.colCorrect}</th>
-                  <th className="py-2 px-2 text-right">{t.colStreak}</th>
-                  <th className="py-2 pl-2 text-right">{t.colTrolled}</th>
+                  <th className="py-2 px-2 text-right">{t.colLevel}</th>
+                  <th className="py-2 px-2 text-right">{t.colCoins}</th>
+                  <th className="py-2 pl-2 text-right">{t.colRounds}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#262626]/60">
                 {scoreboard.map((row, idx) => (
-                  <tr key={row.playerName} className="text-neutral-200">
+                  <tr key={`${row.playerName}-${idx}`} className="text-neutral-200">
                     <td className="py-2.5 pr-2 text-neutral-500">{idx + 1}</td>
                     <td className="py-2.5 pr-2 font-semibold truncate max-w-[140px]">
                       {row.playerName}
                     </td>
-                    <td className="py-2.5 px-2 text-right text-emerald-400">{row.correctCount}</td>
-                    <td className="py-2.5 px-2 text-right text-neutral-300">{row.bestStreak}</td>
-                    <td className="py-2.5 pl-2 text-right text-amber-400">{row.trolledCount}</td>
+                    <td className="py-2.5 px-2 text-right text-emerald-400">{row.peakLevel}</td>
+                    <td className="py-2.5 px-2 text-right text-amber-400">{row.peakCoins}</td>
+                    <td className="py-2.5 pl-2 text-right text-neutral-300">{row.rounds}</td>
                   </tr>
                 ))}
               </tbody>

@@ -1,104 +1,111 @@
-const STORAGE_KEY = 'smarter_than_ai_v1';
+// Pure game logic for "Real or AI?" — fake coins only, no real money.
+export const START_COINS = 100;
+export const MIN_LEVEL = 1;
+export const MAX_LEVEL = 100;
+export const BETS = [2, 5, 10];
+export const ROUND_SECONDS = 10;
+const JUMP = { 2: 1, 5: 2, 10: 3 }; // bigger bet = bigger level jump (up and down)
+const GAME_KEY = 'real_or_ai_game_v2';
+const RUNS_KEY = 'real_or_ai_runs_v2';
 
-export function loadState() {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return defaultState();
-    const parsed = JSON.parse(raw);
-    return { ...defaultState(), ...parsed };
-  } catch {
-    return defaultState();
+export const jumpFor = (bet) => JUMP[bet] ?? 1;
+// 11 titles: levels 1-9 -> 0, 10-19 -> 1, ... 100 -> 10
+export const titleIndex = (level) => Math.floor(level / 10);
+export const levelsToNextTitle = (level) => (titleIndex(level) + 1) * 10 - level;
+
+export const newState = (playerName = '') => ({
+  playerName, coins: START_COINS, level: MIN_LEVEL, streak: 0, bestStreak: 0,
+  peakLevel: MIN_LEVEL, peakCoins: START_COINS, wins: 0, losses: 0, status: 'playing', // playing | bankrupt | won
+});
+
+export const accuracy = (s) => {
+  const n = s.wins + s.losses;
+  return n ? Math.round((s.wins / n) * 100) : 0;
+};
+
+export const streakBonus = (streak, bet) =>
+  streak >= 3 ? Math.floor(bet * Math.min(0.5, (streak - 2) * 0.1)) : 0;
+
+// guessIsAI === null means timeout (counts as a loss)
+export function resolveRound(s, bet, guessIsAI, actualIsAI) {
+  if (s.status !== 'playing' || !BETS.includes(bet) || bet > s.coins) throw new Error('invalid bet');
+  const timeout = guessIsAI === null;
+  const correct = !timeout && guessIsAI === actualIsAI;
+  const n = { ...s };
+  let delta, bonus = 0;
+  if (correct) {
+    n.streak = s.streak + 1;
+    bonus = streakBonus(n.streak, bet);
+    delta = bet + bonus;
+    n.level = Math.min(MAX_LEVEL, s.level + jumpFor(bet));
+    n.wins++;
+  } else {
+    delta = -bet;
+    n.streak = 0;
+    n.level = Math.max(MIN_LEVEL, s.level - jumpFor(bet));
+    n.losses++;
   }
+  n.coins = s.coins + delta;
+  n.bestStreak = Math.max(s.bestStreak, n.streak);
+  n.peakLevel = Math.max(s.peakLevel, n.level);
+  n.peakCoins = Math.max(s.peakCoins, n.coins);
+  if (n.level >= MAX_LEVEL) n.status = 'won';
+  else if (n.coins <= 0) { n.coins = 0; n.status = 'bankrupt'; }
+  return { state: n, correct, timeout, delta, bonus, levelDelta: n.level - s.level };
 }
 
-export function saveState(state) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  } catch {
-    // ignore storage quota errors
-  }
-}
-
-export function defaultState() {
-  return {
-    playerName: '',
-    correctCount: 0,
-    streak: 0,
-    bestStreak: 0,
-    trolledCount: 0,
-    seenIds: [],
-    lastCategory: null,
-    scoreboard: [],
+// Shuffle-without-repeat deck (Fisher–Yates); reshuffles when exhausted.
+export function makeDeck(images, rng = Math.random) {
+  let queue = [];
+  return () => {
+    if (!queue.length) {
+      const shuffled = (items) => {
+        for (let i = items.length - 1; i > 0; i--) {
+          const j = Math.floor(rng() * (i + 1));
+          [items[i], items[j]] = [items[j], items[i]];
+        }
+        return items;
+      };
+      if (images.some((image) => image.context_id != null)) {
+        const groups = new Map();
+        images.forEach((image, index) => {
+          const key = image.context_id == null ? `image:${index}` : `context:${image.context_id}`;
+          if (!groups.has(key)) groups.set(key, []);
+          groups.get(key).push(image);
+        });
+        queue = shuffled([...groups.values()])
+          .map((group) => shuffled(group))
+          .flat();
+      } else {
+        queue = shuffled(images.slice());
+      }
+    }
+    return queue.pop();
   };
 }
 
-export function upsertScoreboard(scoreboard, entry) {
-  const name = (entry.playerName || 'Player').trim();
-  const next = [...scoreboard];
-  const idx = next.findIndex((item) => item.playerName.toLowerCase() === name.toLowerCase());
-  const record = {
-    playerName: name,
-    correctCount: entry.correctCount,
-    bestStreak: entry.bestStreak,
-    trolledCount: entry.trolledCount,
-    updatedAt: Date.now(),
+const safeGet = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+const safeSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* ignore */ } };
+
+export function loadGame() {
+  const g = safeGet(GAME_KEY);
+  const base = newState();
+  if (!g || typeof g !== 'object') return base;
+  const s = { ...base, ...g };
+  // never resume into a finished run
+  return s.status === 'playing' && s.coins > 0 && s.level < MAX_LEVEL ? s : newState(s.playerName || '');
+}
+export const saveGame = (s) => safeSet(GAME_KEY, s);
+
+export const loadRuns = () => (Array.isArray(safeGet(RUNS_KEY)) ? safeGet(RUNS_KEY) : []);
+export function addRun(runs, s) {
+  const run = {
+    playerName: s.playerName || 'Player', peakLevel: s.peakLevel, peakCoins: s.peakCoins,
+    rounds: s.wins + s.losses, bestStreak: s.bestStreak, won: s.status === 'won',
   };
-  if (idx >= 0) {
-    next[idx] = {
-      ...record,
-      correctCount: Math.max(next[idx].correctCount, record.correctCount),
-      bestStreak: Math.max(next[idx].bestStreak, record.bestStreak),
-      trolledCount: Math.max(next[idx].trolledCount, record.trolledCount),
-    };
-  } else {
-    next.push(record);
-  }
-  return next.sort((a, b) => b.correctCount - a.correctCount || b.bestStreak - a.bestStreak).slice(0, 15);
-}
-
-export function isTwistLevel(lvl) {
-  return lvl.twist === 'both_ai' || lvl.twist === 'both_human';
-}
-
-export function pickNextLevel(levels, seenIds, correctCount, lastCategory) {
-  const unseen = levels.filter((lvl) => !seenIds.includes(lvl.id));
-  if (unseen.length === 0) return null;
-
-  // Avoid repeating the same category twice in a row if other categories exist
-  const diffCat = unseen.filter((lvl) => lvl.category !== lastCategory);
-  const poolBase = diffCat.length > 0 ? diffCat : unseen;
-
-  let preferred;
-  if (correctCount <= 20) {
-    const twistPool = poolBase.filter((lvl) => isTwistLevel(lvl) && lvl.difficulty <= 2);
-    if (twistPool.length > 0 && Math.random() < 0.15) {
-      preferred = twistPool;
-    } else {
-      preferred = poolBase.filter((lvl) => !isTwistLevel(lvl) && lvl.difficulty <= 2);
-    }
-  } else {
-    const twistPool = poolBase.filter((lvl) => isTwistLevel(lvl) && lvl.difficulty >= 2);
-    if (twistPool.length > 0 && Math.random() < 0.3) {
-      preferred = twistPool;
-    } else {
-      preferred = poolBase.filter((lvl) => !isTwistLevel(lvl) && lvl.difficulty >= 2);
-    }
-  }
-
-  const finalPool = preferred && preferred.length > 0 ? preferred : poolBase;
-  return finalPool[Math.floor(Math.random() * finalPool.length)];
-}
-
-export function evaluateAnswer(level, choice) {
-  const ans = (level.correctAnswer || '').toLowerCase();
-  if (level.twist === 'both_ai' || ans === 'both_ai') {
-    const isCorrect = choice === 'BOTH_AI';
-    return { isCorrect, isTroll: isCorrect ? null : 'both_ai' };
-  }
-  if (level.twist === 'both_human' || ans === 'both_human') {
-    const isCorrect = choice === 'BOTH_HUMAN';
-    return { isCorrect, isTroll: isCorrect ? null : 'both_human' };
-  }
-  const isCorrect = level.correctAnswer === choice;
-  return { isCorrect, isTroll: null };
+  const next = [...runs, run]
+    .sort((a, b) => b.peakLevel - a.peakLevel || b.peakCoins - a.peakCoins)
+    .slice(0, 10);
+  safeSet(RUNS_KEY, next);
+  return next;
 }
