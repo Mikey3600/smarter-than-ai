@@ -4,3 +4,6 @@ dist-ssr
 *.local
 .vercel
 *.bak
+.env
+data/manual/*_real.*
+data/manual/*_ai.*
