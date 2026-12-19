@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef } from 'react';
 import { T } from './data/i18n';
 import {
   BETS, MAX_LEVEL, ROUND_SECONDS, newState, resolveRound, titleIndex, levelsToNextTitle,
-  accuracy, makeDeck, loadGame, saveGame, loadRuns, addRun,
+  accuracy, makeDeck, loadGame, saveGame, loadRuns, addRun, timeFor, applyDaily,
 } from './utils/gameLogic';
 import TopBar from './components/TopBar';
 import CuboidMascot from './components/CuboidMascot';
@@ -12,12 +12,38 @@ import ScoreboardModal from './components/ScoreboardModal';
 const pick = (arr) => (arr && arr.length ? arr[Math.floor(Math.random() * arr.length)] : '');
 const srcOf = (s) => s.replace(/^\.\//, '/');
 const preload = (src) => { const i = new Image(); i.src = srcOf(src); };
+const LANG_KEY = 'real_or_ai_lang';
+const MUTE_KEY = 'real_or_ai_muted';
+const lsGet = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch { /* ignore */ } };
+
+// tiny synth so the game has feedback without shipping audio files
+let audioCtx;
+function beep(kind) {
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const notes = { right: [660, 880], wrong: [220, 150], rank: [523, 659, 784], timeout: [180, 120] }[kind] || [440];
+    notes.forEach((f, i) => {
+      const o = audioCtx.createOscillator(); const g = audioCtx.createGain();
+      o.type = kind === 'wrong' || kind === 'timeout' ? 'sawtooth' : 'triangle';
+      o.frequency.value = f; o.connect(g); g.connect(audioCtx.destination);
+      const t0 = audioCtx.currentTime + i * 0.11;
+      g.gain.setValueAtTime(0.06, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.2);
+      o.start(t0); o.stop(t0 + 0.22);
+    });
+  } catch { /* audio unavailable */ }
+}
 
 export default function App() {
-  const [lang, setLang] = useState('hinglish');
+  const [lang, setLangState] = useState(() => (T[lsGet(LANG_KEY, 'hinglish')] ? lsGet(LANG_KEY, 'hinglish') : 'hinglish'));
+  const setLang = (l) => { setLangState(l); lsSet(LANG_KEY, l); };
+  const [muted, setMuted] = useState(() => lsGet(MUTE_KEY, '0') === '1');
+  const [toast, setToast] = useState('');
+  const [meta, setMeta] = useState(null);
+  const errCount = useRef(0);
   const [game, setGame] = useState(() => loadGame());
   const [runs, setRuns] = useState(() => loadRuns());
-  const [started, setStarted] = useState(false);
+  const started = true; // instant play: no setup screen between the visitor and the first round
   const [images, setImages] = useState(null); // null = loading, 'missing', or array
   const [current, setCurrent] = useState(null);
   const [imgReady, setImgReady] = useState(false);
@@ -25,12 +51,13 @@ export default function App() {
   const [result, setResult] = useState(null);
   const [timeLeft, setTimeLeft] = useState(ROUND_SECONDS);
   const [mood, setMood] = useState('idle');
-  const [line, setLine] = useState(() => pick(T.hinglish.dialogue.intro));
+  const [line, setLine] = useState(() => pick(T[lsGet(LANG_KEY, 'hinglish')]?.dialogue.intro || T.hinglish.dialogue.intro));
   const [showScoreboard, setShowScoreboard] = useState(false);
   const [showRules, setShowRules] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const t = T[lang];
+  const play = (kind) => { if (!muted) beep(kind); };
   const deckRef = useRef(null);
   const nextRef = useRef(null);
   const answerRef = useRef(null);
@@ -49,6 +76,7 @@ export default function App() {
         deckRef.current = makeDeck(list);
         nextRef.current = deckRef.current();
         preload(nextRef.current.src);
+        setMeta({ source: d.source, source_url: d.source_url, license: d.source_license, license_url: d.source_license_url });
         setImages(list);
       })
       .catch(() => !dead && setImages('missing'));
@@ -68,16 +96,28 @@ export default function App() {
     setCurrent(img);
     setImgReady(false);
     setResult(null);
-    setTimeLeft(ROUND_SECONDS);
+    setTimeLeft(timeFor(game.level));
     say('waiting', 'waiting');
-  }, [say]);
+  }, [say, game.level]);
 
-  const handleStart = (name) => {
-    const g = { ...game, playerName: name };
-    setGame(g);
-    setStarted(true);
-    advance();
+  // first round starts as soon as the photos are ready (no name form, no rules wall)
+  useEffect(() => {
+    if (Array.isArray(images) && !current && game.status === 'playing') advance();
+  }, [images, current, game.status, advance]);
+
+  // daily return bonus
+  useEffect(() => {
+    const d = applyDaily(game);
+    if (d.state !== game) setGame(d.state);
+    if (d.bonus) { setToast(T[lang].dailyBonus(d.bonus, d.dayStreak)); setTimeout(() => setToast(''), 4000); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const renamePlayer = () => {
+    const n = window.prompt(t.namePrompt, game.playerName || '');
+    if (n && n.trim()) setGame((g) => ({ ...g, playerName: n.trim().slice(0, 24) }));
   };
+  const toggleMute = () => { const m = !muted; setMuted(m); lsSet(MUTE_KEY, m ? '1' : '0'); };
 
   const affordable = BETS.filter((b) => b <= game.coins);
   const activeBet = affordable.includes(bet) ? bet : affordable[affordable.length - 1] ?? BETS[0];
@@ -88,9 +128,17 @@ export default function App() {
     setResult(res);
     setGame(res.state);
     if (res.state.status !== 'playing') setRuns((r) => addRun(r, res.state));
-    if (res.correct) say('right', 'right');
-    else say('wrong', 'wrong');
-  }, [current, result, game, activeBet, say]);
+    const was = titleIndex(game.level); const now = titleIndex(res.state.level);
+    res.rank = now > was ? 'up' : now < was ? 'down' : null;
+    res.rankTitle = t.titles[now];
+    if (res.timeout) say('timeout', 'troll');
+    else if (res.correct && activeBet === 10) say('bigWin', 'right');
+    else if (res.correct && res.state.streak >= 3) say('streak', 'right');
+    else if (!res.correct && activeBet === 10) say('bigLoss', 'wrong');
+    else say(res.correct ? 'right' : 'wrong', res.correct ? 'right' : 'wrong');
+    play(res.rank === 'up' ? 'rank' : res.timeout ? 'timeout' : res.correct ? 'right' : 'wrong');
+    try { navigator.vibrate?.(res.correct ? 25 : [70, 40, 70]); } catch { /* ignore */ }
+  }, [current, result, game, activeBet, say, muted]);
   answerRef.current = answer;
 
   const handleNext = useCallback(() => {
@@ -100,22 +148,31 @@ export default function App() {
   }, [result, game.status, advance]);
 
   const restart = () => {
-    setGame(newState(game.playerName));
+    setGame({ ...newState(game.playerName), lastDay: game.lastDay, dayStreak: game.dayStreak });
     setBet(BETS[0]);
     advance();
   };
 
+  // auto-advance keeps the loop tight; tap Next / press Enter to skip the wait
+  useEffect(() => {
+    if (!result || game.status !== 'playing' || showScoreboard || showRules) return;
+    const id = setTimeout(() => handleNext(), result.correct ? 1500 : 2200);
+    return () => clearTimeout(id);
+  }, [result, game.status, showScoreboard, showRules, handleNext]);
+
+  const roundTime = timeFor(game.level);
+
   // countdown starts only once the image is visible
   useEffect(() => {
     if (!started || !current || !imgReady || result || game.status !== 'playing') return;
-    const endAt = Date.now() + ROUND_SECONDS * 1000;
+    const endAt = Date.now() + roundTime * 1000;
     const id = setInterval(() => {
       const left = Math.max(0, (endAt - Date.now()) / 1000);
       setTimeLeft(left);
       if (left <= 0) { clearInterval(id); answerRef.current(null); }
     }, 100);
     return () => clearInterval(id);
-  }, [started, current, imgReady, result, game.status]);
+  }, [started, current, imgReady, result, game.status, roundTime]);
 
   // keyboard: 1/2/3 bet, R/← real, A/→ AI, Enter next
   useEffect(() => {
@@ -158,11 +215,12 @@ export default function App() {
         onOpenScoreboard={() => setShowScoreboard(true)} onOpenRules={() => setShowRules(true)} />
 
       <main className="flex-1 w-full max-w-xl mx-auto px-4 py-5 flex flex-col items-center gap-5">
-        <CuboidMascot mood={mood} line={line} />
+        <CuboidMascot mood={mood} line={line} compact />
 
-        {!started ? (
-          <OnboardingCard t={t} initialName={game.playerName} onStart={handleStart} />
-        ) : images === null ? (
+        {toast && (
+          <div className="w-full rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-center font-mono text-xs text-amber-200">{toast}</div>
+        )}
+        {images === null ? (
           <p className="font-mono text-sm text-neutral-400">{t.loading}</p>
         ) : images === 'missing' ? (
           <div className="w-full rounded-xl border border-[#262626] bg-neutral-950 p-6 space-y-3 text-center">
@@ -197,7 +255,9 @@ export default function App() {
             <div className="space-y-2">
               <div className="flex items-end justify-between gap-3">
                 <h1 className="font-mono text-xl sm:text-2xl font-bold text-white truncate">{title}</h1>
-                <span className="font-mono text-xs text-neutral-400 shrink-0">
+                <span className="font-mono text-xs text-neutral-400 shrink-0 flex items-center gap-2">
+                  <button type="button" onClick={renamePlayer} className="hover:text-white cursor-pointer truncate max-w-[90px]">@{game.playerName || 'Player'}</button>
+                  <button type="button" onClick={toggleMute} aria-label="sound" className="cursor-pointer">{muted ? '🔇' : '🔊'}</button>
                   {t.levelLabel} <strong className="text-white">{game.level}</strong>/{MAX_LEVEL}
                 </span>
               </div>
@@ -222,20 +282,20 @@ export default function App() {
             </div>
 
             {/* Image */}
-            <div className="relative w-full aspect-[4/3] rounded-xl border border-[#262626] bg-neutral-950 overflow-hidden">
+            <div className={`relative w-full max-w-[420px] mx-auto aspect-square rounded-xl border border-[#262626] bg-neutral-950 overflow-hidden ${result ? (result.correct ? 'cuboid-right' : 'cuboid-wrong') : ''}`}>
               <img
                 key={current.id}
                 src={current.src}
                 alt=""
                 draggable={false}
-                onLoad={() => setImgReady(true)}
-                onError={() => { setLine(t.imgErr); advance(); }}
+                onLoad={() => { errCount.current = 0; setImgReady(true); }}
+                onError={() => { if (++errCount.current > 5) setImages('missing'); else advance(); }}
                 className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-200 ${imgReady ? 'opacity-100' : 'opacity-0'}`}
               />
               {!result && imgReady && (
                 <div className="absolute top-0 left-0 right-0 h-1.5 bg-black/50">
                   <div className={`h-full transition-[width] duration-100 ease-linear ${lowTime ? 'bg-rose-500' : 'bg-white'}`}
-                    style={{ width: `${(timeLeft / ROUND_SECONDS) * 100}%` }} />
+                    style={{ width: `${(timeLeft / roundTime) * 100}%` }} />
                 </div>
               )}
               {!imgReady && (
@@ -276,6 +336,11 @@ export default function App() {
               </div>
             ) : (
               <div className="space-y-3">
+                {result.rank && (
+                  <div className={`rounded-lg border px-3 py-2 text-center font-mono text-sm font-bold ${result.rank === 'up' ? 'border-amber-400/60 bg-amber-400/10 text-amber-200' : 'border-rose-500/50 bg-rose-500/10 text-rose-300'}`}>
+                    {result.rank === 'up' ? t.rankUp(result.rankTitle) : t.rankDown(result.rankTitle)}
+                  </div>
+                )}
                 <div className={`rounded-xl border p-4 bg-neutral-950 flex items-center justify-between font-mono ${result.correct ? 'border-emerald-500/50' : 'border-rose-500/50'}`}>
                   <div>
                     <div className={`text-sm font-bold ${result.correct ? 'text-emerald-400' : 'text-rose-400'}`}>
@@ -302,6 +367,12 @@ export default function App() {
             )}
           </div>
         ) : null}
+        {meta && (
+          <footer className="w-full pt-2 text-center font-mono text-[10px] leading-relaxed text-neutral-600">
+            Photos: <a className="underline" href={meta.source_url} target="_blank" rel="noreferrer">{meta.source}</a> ·{' '}
+            <a className="underline" href={meta.license_url} target="_blank" rel="noreferrer">{meta.license}</a> · non-commercial use
+          </footer>
+        )}
       </main>
 
       {showScoreboard && <ScoreboardModal t={t} scoreboard={runs} onClose={() => setShowScoreboard(false)} />}

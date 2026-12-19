@@ -17,7 +17,7 @@ const ANIM_CLASS = {
   troll: 'cuboid-troll',
 };
 
-export default function CuboidMascot({ mood = 'idle', line = '' }) {
+export default function CuboidMascot({ mood = 'idle', line = '', compact = false }) {
   const [pokeCount, setPokeCount] = useState(0);
 
   const faceKey = mood === 'idle' && pokeCount % 2 === 1 ? 'idleAlt' : mood;
@@ -25,7 +25,9 @@ export default function CuboidMascot({ mood = 'idle', line = '' }) {
   const anim = ANIM_CLASS[mood] || ANIM_CLASS.idle;
 
   return (
-    <div className="flex flex-col items-center gap-3 select-none">
+    <div className={compact ? 'flex items-center gap-2 select-none w-full' : 'flex flex-col items-center gap-3 select-none'}>
+      <div className={compact ? 'w-16 h-14 shrink-0 flex items-center justify-center' : ''}>
+      <div className={compact ? 'scale-[0.6]' : ''}>
       <button
         type="button"
         onClick={() => setPokeCount((c) => c + 1)}
@@ -47,10 +49,12 @@ export default function CuboidMascot({ mood = 'idle', line = '' }) {
           </span>
         </div>
       </button>
+      </div>
+      </div>
 
       {line && (
-        <div className="max-w-xl px-4 py-2 rounded-lg bg-neutral-950 border border-[#262626] text-center">
-          <p className="text-sm text-neutral-200 font-medium leading-snug">"{line}"</p>
+        <div className={`px-3 py-2 rounded-lg bg-neutral-950 border border-[#262626] ${compact ? 'flex-1 text-left' : 'max-w-xl px-4 text-center'}`}>
+          <p className={`${compact ? 'text-xs' : 'text-sm'} text-neutral-200 font-medium leading-snug`}>"{line}"</p>
         </div>
       )}
     </div>

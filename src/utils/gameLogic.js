@@ -8,13 +8,15 @@ const JUMP = { 2: 1, 5: 2, 10: 3 }; // bigger bet = bigger level jump (up and do
 const GAME_KEY = 'real_or_ai_game_v2';
 const RUNS_KEY = 'real_or_ai_runs_v2';
 
+// Round timer shrinks as you climb: 10s (lvl 1-19) down to 5s (lvl 100)
+export const timeFor = (level) => Math.max(5, ROUND_SECONDS - Math.floor(level / 20));
 export const jumpFor = (bet) => JUMP[bet] ?? 1;
 // 11 titles: levels 1-9 -> 0, 10-19 -> 1, ... 100 -> 10
 export const titleIndex = (level) => Math.floor(level / 10);
 export const levelsToNextTitle = (level) => (titleIndex(level) + 1) * 10 - level;
 
 export const newState = (playerName = '') => ({
-  playerName, coins: START_COINS, level: MIN_LEVEL, streak: 0, bestStreak: 0,
+  playerName, lastDay: null, dayStreak: 0, coins: START_COINS, level: MIN_LEVEL, streak: 0, bestStreak: 0,
   peakLevel: MIN_LEVEL, peakCoins: START_COINS, wins: 0, losses: 0, status: 'playing', // playing | bankrupt | won
 });
 
@@ -50,38 +52,40 @@ export function resolveRound(s, bet, guessIsAI, actualIsAI) {
   n.peakLevel = Math.max(s.peakLevel, n.level);
   n.peakCoins = Math.max(s.peakCoins, n.coins);
   if (n.level >= MAX_LEVEL) n.status = 'won';
-  else if (n.coins <= 0) { n.coins = 0; n.status = 'bankrupt'; }
+  else if (n.coins < BETS[0]) { n.coins = Math.max(0, n.coins); n.status = 'bankrupt'; } // can't afford the smallest bet
   return { state: n, correct, timeout, delta, bonus, levelDelta: n.level - s.level };
 }
 
-// Shuffle-without-repeat deck (Fisher–Yates); reshuffles when exhausted.
+// Shuffle-without-repeat deck (Fisher–Yates); reshuffles when exhausted, never repeats back-to-back.
 export function makeDeck(images, rng = Math.random) {
   let queue = [];
+  let last = null;
   return () => {
     if (!queue.length) {
-      const shuffled = (items) => {
-        for (let i = items.length - 1; i > 0; i--) {
-          const j = Math.floor(rng() * (i + 1));
-          [items[i], items[j]] = [items[j], items[i]];
-        }
-        return items;
-      };
-      if (images.some((image) => image.context_id != null)) {
-        const groups = new Map();
-        images.forEach((image, index) => {
-          const key = image.context_id == null ? `image:${index}` : `context:${image.context_id}`;
-          if (!groups.has(key)) groups.set(key, []);
-          groups.get(key).push(image);
-        });
-        queue = shuffled([...groups.values()])
-          .map((group) => shuffled(group))
-          .flat();
-      } else {
-        queue = shuffled(images.slice());
+      queue = images.slice();
+      for (let i = queue.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [queue[i], queue[j]] = [queue[j], queue[i]];
       }
+      if (queue.length > 1 && queue[queue.length - 1] === last) [queue[0], queue[queue.length - 1]] = [queue[queue.length - 1], queue[0]];
     }
-    return queue.pop();
+    last = queue.pop();
+    return last;
   };
+}
+
+export const DAILY_BONUS = 10;
+const dayKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+// First visit of a new day while mid-run: +10 coins and a day streak. Returns { state, bonus, dayStreak }.
+export function applyDaily(s, now = new Date()) {
+  const today = dayKey(now);
+  if (s.lastDay === today) return { state: s, bonus: 0, dayStreak: s.dayStreak };
+  const y = new Date(now); y.setDate(y.getDate() - 1);
+  const dayStreak = s.lastDay === dayKey(y) ? (s.dayStreak || 0) + 1 : 1;
+  const give = s.status === 'playing' && s.lastDay !== null;
+  const next = { ...s, lastDay: today, dayStreak, coins: s.coins + (give ? DAILY_BONUS : 0) };
+  next.peakCoins = Math.max(s.peakCoins, next.coins);
+  return { state: next, bonus: give ? DAILY_BONUS : 0, dayStreak };
 }
 
 const safeGet = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
@@ -93,7 +97,7 @@ export function loadGame() {
   if (!g || typeof g !== 'object') return base;
   const s = { ...base, ...g };
   // never resume into a finished run
-  return s.status === 'playing' && s.coins > 0 && s.level < MAX_LEVEL ? s : newState(s.playerName || '');
+  return s.status === 'playing' && s.coins >= BETS[0] && s.level < MAX_LEVEL ? s : newState(s.playerName || '');
 }
 export const saveGame = (s) => safeSet(GAME_KEY, s);
 
