@@ -1,0 +1,122 @@
+[
+ {
+  "id": "street-food-night",
+  "real_query": "night market street food stall, vendor cooking",
+  "ai_prompt": "night market street food stall with steam, handheld phone photo, natural imperfect lighting",
+  "scene": ""
+ },
+ {
+  "id": "old-man-portrait",
+  "real_query": "elderly man portrait natural light",
+  "ai_prompt": "candid portrait of an elderly man with weathered skin, window light, 35mm, slight grain",
+  "scene": ""
+ },
+ {
+  "id": "rainy-window-cafe",
+  "real_query": "cafe window rain coffee",
+  "ai_prompt": "cup of coffee on a cafe table by a rain-streaked window, casual phone snapshot",
+  "scene": ""
+ },
+ {
+  "id": "kids-playground",
+  "real_query": "children playground autumn",
+  "ai_prompt": "kids playing on a playground in autumn, candid shot, overcast light",
+  "scene": ""
+ },
+ {
+  "id": "mountain-hike",
+  "real_query": "hiker mountain trail",
+  "ai_prompt": "hiker on a rocky mountain trail, wide shot, hazy morning, DSLR look",
+  "scene": ""
+ },
+ {
+  "id": "messy-desk",
+  "real_query": "messy desk laptop notebooks",
+  "ai_prompt": "cluttered student desk with laptop, notebooks and mug, phone photo, warm lamp",
+  "scene": ""
+ },
+ {
+  "id": "dog-park",
+  "real_query": "dog running park",
+  "ai_prompt": "dog mid-run in a park, motion blur slight, sunny afternoon, phone camera",
+  "scene": ""
+ },
+ {
+  "id": "fruit-market",
+  "real_query": "fruit market stall",
+  "ai_prompt": "fruit market stall with stacked oranges and handwritten price tags, candid",
+  "scene": ""
+ },
+ {
+  "id": "subway-platform",
+  "real_query": "subway platform commuters",
+  "ai_prompt": "commuters on a subway platform waiting, fluorescent light, candid documentary style",
+  "scene": ""
+ },
+ {
+  "id": "grandma-kitchen",
+  "real_query": "woman cooking home kitchen",
+  "ai_prompt": "woman cooking in a lived-in home kitchen, steam, candid, mixed lighting",
+  "scene": ""
+ },
+ {
+  "id": "beach-sunset-family",
+  "real_query": "family beach sunset",
+  "ai_prompt": "family walking on a beach at sunset, silhouettes, phone photo",
+  "scene": ""
+ },
+ {
+  "id": "bike-courier",
+  "real_query": "bicycle courier city street",
+  "ai_prompt": "bicycle courier riding through a busy city street, motion, daytime",
+  "scene": ""
+ },
+ {
+  "id": "construction-site",
+  "real_query": "construction workers site",
+  "ai_prompt": "construction workers on a scaffolding, hard hats, dusty daylight",
+  "scene": ""
+ },
+ {
+  "id": "library-reading",
+  "real_query": "person reading library",
+  "ai_prompt": "person reading in a quiet library, soft window light, candid",
+  "scene": ""
+ },
+ {
+  "id": "street-musician",
+  "real_query": "street musician guitar",
+  "ai_prompt": "street musician playing guitar on a sidewalk, small crowd, evening",
+  "scene": ""
+ },
+ {
+  "id": "farm-morning",
+  "real_query": "farmer field morning mist",
+  "ai_prompt": "farmer walking through a misty field at dawn, documentary",
+  "scene": ""
+ },
+ {
+  "id": "birthday-table",
+  "real_query": "birthday cake table friends",
+  "ai_prompt": "friends around a birthday cake on a home table, flash photo, candid",
+  "scene": ""
+ },
+ {
+  "id": "old-bus-stop",
+  "real_query": "bus stop rural road",
+  "ai_prompt": "rural bus stop shelter on an empty road, flat grey sky, snapshot",
+  "scene": ""
+ },
+ {
+  "id": "hands-pottery",
+  "real_query": "hands pottery wheel clay",
+  "ai_prompt": "hands shaping clay on a pottery wheel, close-up, workshop light",
+  "scene": ""
+ },
+ {
+  "id": "snowy-street",
+  "real_query": "snowy street parked cars",
+  "ai_prompt": "snowy residential street with parked cars, dusk, phone photo",
+  "scene": ""
+ }
+]

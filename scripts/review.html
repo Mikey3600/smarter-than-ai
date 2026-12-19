@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><title>Pair review</title>
+<style>body{background:#000;color:#eee;font:14px monospace;padding:16px}.p{display:inline-block;margin:8px;padding:8px;border:1px solid #333}img{width:240px;height:240px;object-fit:cover;margin:2px}button{margin-top:6px}.x{opacity:.3}</style>
+<h3>Review pairs — can YOU tell? Click "reject" for pairs where the AI one is obvious. Then "Copy rejected" → data/rejected.json</h3>
+<button id=c>Copy rejected</button><div id=o></div>
+<script>
+const rej=new Set();
+fetch('../public/pairs.json').then(r=>r.json()).then(d=>{
+ const sh=(a)=>a.sort(()=>Math.random()-.5);
+ d.pairs.forEach(p=>{const el=document.createElement('div');el.className='p';
+  el.innerHTML=sh([p.real,p.ai]).map(x=>`<img src="../public/${x.src}" title="${x.is_ai?'AI':'REAL'}">`).join('')+`<br>${p.pair_id} <button>reject</button>`;
+  el.querySelector('button').onclick=()=>{rej.has(p.pair_id)?rej.delete(p.pair_id):rej.add(p.pair_id);el.classList.toggle('x')};
+  o.appendChild(el)});
+ c.onclick=()=>navigator.clipboard.writeText(JSON.stringify([...rej],null,1));
+});
+</script>
