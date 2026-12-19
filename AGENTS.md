@@ -4,7 +4,7 @@ Fake-coin betting game: look at a photo, bet 2/5/10 coins, call REAL or AI. Leve
 Live on Vercel (static Vite build). Owner: Mayank (solo dev, student). Keep everything free-tier friendly.
 
 ## Stack and commands
-- Vite 6 + React 19 + Tailwind 4 + vite-plugin-pwa. No backend. Data is static: `public/dataset.json` + `public/images/`.
+- Vite 6 + React 19 + Tailwind 4. No backend. Data is static: `public/dataset.json` + `public/images/`.
 - `npm run dev` | `npm run build` | `npm test` (Vitest, add if missing) | `python scripts/normalize_images.py`
 - Pure game rules live in `src/utils/gameLogic.js`. UI in `src/App.jsx` + `src/components/`. Text in `src/data/i18n.js` (hinglish, english, hindi).
 
