@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { cloneElement, isValidElement, useCallback, useMemo, useRef, useState } from 'react';
 
 const FACES = {
   idle: { eyes: '--', mouth: 'w', border: 'border-neutral-700', glow: 'shadow-[0_0_24px_rgba(255,255,255,0.06)]' },
@@ -17,40 +17,74 @@ const ANIM_CLASS = {
   troll: 'cuboid-troll',
 };
 
+function MascotFace({ face, anim, onPoke }) {
+  return (
+    <button
+      type="button"
+      onClick={onPoke}
+      aria-label="Cuboid Mascot"
+      className="group relative focus:outline-none cursor-pointer"
+      style={{ perspective: '600px' }}
+    >
+      <div className="mx-auto h-2 w-20 bg-neutral-900 border-t border-x border-[#262626] rounded-t-sm transform skew-x-12 translate-x-1 transition-colors" />
+      <div
+        className={`relative w-24 h-20 bg-neutral-950 border ${face.border} ${face.glow} ${anim} rounded-lg flex flex-col items-center justify-center transition-all duration-200 group-hover:border-neutral-400`}
+      >
+        <span className="font-mono text-base font-bold tracking-[0.22em] text-neutral-100 leading-none">
+          {face.eyes}
+        </span>
+        <span className="font-mono text-sm font-bold text-neutral-300 mt-1.5 leading-none">
+          {face.mouth}
+        </span>
+      </div>
+    </button>
+  );
+}
+
 export default function CuboidMascot({ mood = 'idle', line = '', compact = false, art = null }) {
   const [pokeCount, setPokeCount] = useState(0);
+  const [artReady, setArtReady] = useState(false);
 
   const faceKey = mood === 'idle' && pokeCount % 2 === 1 ? 'idleAlt' : mood;
   const face = FACES[faceKey] || FACES.idle;
   const anim = ANIM_CLASS[mood] || ANIM_CLASS.idle;
+  const hasArt = Boolean(art);
+  const previousHasArt = useRef(hasArt);
+  const handlePoke = useCallback(() => setPokeCount((count) => count + 1), []);
+  const handleArtReady = useCallback(() => setArtReady(true), []);
+  const handleArtError = useCallback(() => setArtReady(false), []);
+
+  if (previousHasArt.current !== hasArt) {
+    previousHasArt.current = hasArt;
+    setArtReady(false);
+  }
+
+  const artFallback = useMemo(() => (
+    <div className="w-20 h-20 shrink-0 flex items-center justify-center" aria-hidden="true">
+      <div className="scale-[0.8]">
+        <MascotFace face={face} anim={anim} onPoke={handlePoke} />
+      </div>
+    </div>
+  ), [face, anim, handlePoke]);
+  const renderedArt = isValidElement(art)
+    ? cloneElement(art, {
+        fallback: artFallback,
+        onReady: handleArtReady,
+        onError: handleArtError,
+      })
+    : art;
 
   return (
     <div className={compact ? 'flex items-center gap-2 select-none w-full' : 'flex flex-col items-center gap-3 select-none'}>
-      {art}
-      <div className={art ? 'hidden' : compact ? 'w-16 h-14 shrink-0 flex items-center justify-center' : ''}>
-      <div className={compact ? 'scale-[0.6]' : ''}>
-      <button
-        type="button"
-        onClick={() => setPokeCount((c) => c + 1)}
-        aria-label="Cuboid Mascot"
-        className="group relative focus:outline-none cursor-pointer"
-        style={{ perspective: '600px' }}
-      >
-        {/* Top 3D bevel */}
-        <div className="mx-auto h-2 w-20 bg-neutral-900 border-t border-x border-[#262626] rounded-t-sm transform skew-x-12 translate-x-1 transition-colors" />
-        {/* Front face */}
-        <div
-          className={`relative w-24 h-20 bg-neutral-950 border ${face.border} ${face.glow} ${anim} rounded-lg flex flex-col items-center justify-center transition-all duration-200 group-hover:border-neutral-400`}
-        >
-          <span className="font-mono text-base font-bold tracking-[0.22em] text-neutral-100 leading-none">
-            {face.eyes}
-          </span>
-          <span className="font-mono text-sm font-bold text-neutral-300 mt-1.5 leading-none">
-            {face.mouth}
-          </span>
-        </div>
-      </button>
-      </div>
+      <div className={`relative ${compact || hasArt ? 'w-20 h-20 shrink-0' : ''}`}>
+        {(!hasArt || !artReady) && (
+          <div className={hasArt ? 'absolute inset-0 flex items-center justify-center' : compact ? 'w-20 h-20 shrink-0 flex items-center justify-center' : ''}>
+            <div className={compact || hasArt ? 'scale-[0.8]' : ''}>
+              <MascotFace face={face} anim={anim} onPoke={handlePoke} />
+            </div>
+          </div>
+        )}
+        {renderedArt && <div className="absolute inset-0">{renderedArt}</div>}
       </div>
 
       {line && (

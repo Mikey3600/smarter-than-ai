@@ -1,5 +1,5 @@
-import { useRef } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 
 const MOODS = {
   idle: { color: '#9ca3af', bob: 0.06, spin: 0.35 },
@@ -58,15 +58,56 @@ function Bot({ mood, streak }) {
   );
 }
 
-export default function Robot3D({ mood = 'idle', streak = 0 }) {
+function CanvasLifecycle({ onReady, onError, onContextLost, onContextRestored }) {
+  const gl = useThree((state) => state.gl);
+
+  useEffect(() => {
+    const canvas = gl.domElement;
+    const handleContextLost = (event) => {
+      event.preventDefault();
+      onContextLost();
+      onError?.(event);
+    };
+    const handleContextRestored = () => {
+      onContextRestored();
+      onReady?.();
+    };
+
+    canvas.addEventListener('webglcontextlost', handleContextLost);
+    canvas.addEventListener('webglcontextrestored', handleContextRestored);
+    onReady?.();
+
+    return () => {
+      canvas.removeEventListener('webglcontextlost', handleContextLost);
+      canvas.removeEventListener('webglcontextrestored', handleContextRestored);
+    };
+  }, [gl, onReady, onError, onContextLost, onContextRestored]);
+
+  return null;
+}
+
+export default function Robot3D({ mood = 'idle', streak = 0, onReady, onError }) {
+  const [contextLost, setContextLost] = useState(false);
+  const handleContextLost = useCallback(() => setContextLost(true), []);
+  const handleContextRestored = useCallback(() => setContextLost(false), []);
+  const onCreated = useCallback(({ gl }) => gl.setClearColor(0x000000, 0), []);
+
   return (
-    <Canvas dpr={[1, 1.25]} camera={{ position: [0, 0.2, 4.2], fov: 38 }} gl={{ antialias: false, alpha: true, powerPreference: 'low-power' }}
-      onCreated={({ gl }) => gl.setClearColor(0x000000, 0)}>
-      <ambientLight intensity={0.6} />
-      <directionalLight position={[2, 3, 4]} intensity={1.6} />
-      <pointLight position={[-3, -1, 2]} intensity={2.2} color="#60a5fa" />
-      <pointLight position={[3, 2, -2]} intensity={2} color="#f472b6" />
-      <Bot mood={mood} streak={streak} />
-    </Canvas>
+    <div className="w-20 h-20 shrink-0" style={{ visibility: contextLost ? 'hidden' : 'visible' }}>
+      <Canvas dpr={[1, 1.25]} camera={{ position: [0, 0.2, 4.2], fov: 38 }} gl={{ antialias: false, alpha: true, powerPreference: 'low-power' }}
+        onCreated={onCreated}>
+        <CanvasLifecycle
+          onReady={onReady}
+          onError={onError}
+          onContextLost={handleContextLost}
+          onContextRestored={handleContextRestored}
+        />
+        <ambientLight intensity={0.6} />
+        <directionalLight position={[2, 3, 4]} intensity={1.6} />
+        <pointLight position={[-3, -1, 2]} intensity={2.2} color="#60a5fa" />
+        <pointLight position={[3, 2, -2]} intensity={2} color="#f472b6" />
+        <Bot mood={mood} streak={streak} />
+      </Canvas>
+    </div>
   );
 }

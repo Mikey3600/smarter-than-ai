@@ -2,12 +2,11 @@ import { lazy, Suspense, useEffect, useState, Component, memo } from 'react';
 
 const Robot3D = lazy(() => import('./Robot3D'));
 const ShaderBG = lazy(() => import('./ShaderBG'));
-const ROBOT_FALLBACK = <div className="w-24 h-20 shrink-0" />;
 
 class Boundary extends Component {
   state = { bad: false };
   static getDerivedStateFromError() { return { bad: true }; }
-  componentDidCatch() { /* fall back to 2D */ }
+  componentDidCatch(error) { this.props.onError?.(error); }
   render() { return this.state.bad ? this.props.fallback : this.props.children; }
 }
 
@@ -33,11 +32,11 @@ export function useDeferred3D(ready) {
   return on;
 }
 
-export const RobotSlot = memo(function RobotSlot({ mood, streak }) {
+export const RobotSlot = memo(function RobotSlot({ mood, streak, fallback, onReady, onError }) {
   return (
-    <Boundary fallback={ROBOT_FALLBACK}>
-      <Suspense fallback={ROBOT_FALLBACK}>
-        <div className="w-24 h-20 shrink-0"><Robot3D mood={mood} streak={streak} /></div>
+    <Boundary fallback={fallback} onError={onError}>
+      <Suspense fallback={fallback}>
+        <div className="w-20 h-20 shrink-0"><Robot3D mood={mood} streak={streak} onReady={onReady} onError={onError} /></div>
       </Suspense>
     </Boundary>
   );
