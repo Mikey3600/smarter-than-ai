@@ -245,7 +245,7 @@ export default function App() {
 
       <main className="flex-1 w-full max-w-xl mx-auto px-4 py-5 flex flex-col items-center gap-5">
         <CuboidMascot mood={mood} line={line} compact
-          art={on3D ? <RobotSlot mood={mood} streak={game.streak} fallback={<div className="w-24 h-20 shrink-0" />} /> : null} />
+          art={on3D ? <RobotSlot mood={mood} streak={game.streak} /> : null} />
 
         {toast && (
           <div className="w-full rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-center font-mono text-xs text-amber-200">{toast}</div>

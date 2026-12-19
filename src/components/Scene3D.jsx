@@ -1,7 +1,8 @@
-import { lazy, Suspense, useEffect, useState, Component } from 'react';
+import { lazy, Suspense, useEffect, useState, Component, memo } from 'react';
 
 const Robot3D = lazy(() => import('./Robot3D'));
 const ShaderBG = lazy(() => import('./ShaderBG'));
+const ROBOT_FALLBACK = <div className="w-24 h-20 shrink-0" />;
 
 class Boundary extends Component {
   state = { bad: false };
@@ -15,6 +16,7 @@ export function canUse3D() {
     if (typeof window === 'undefined') return false;
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return false;
     if (new URLSearchParams(window.location.search).has('no3d')) return false;
+    if ((navigator.hardwareConcurrency || 8) <= 4 || navigator.connection?.saveData) return false;
     const c = document.createElement('canvas');
     return !!(c.getContext('webgl2') || c.getContext('webgl'));
   } catch { return false; }
@@ -31,18 +33,18 @@ export function useDeferred3D(ready) {
   return on;
 }
 
-export function RobotSlot({ mood, streak, fallback }) {
+export const RobotSlot = memo(function RobotSlot({ mood, streak }) {
   return (
-    <Boundary fallback={fallback}>
-      <Suspense fallback={fallback}>
+    <Boundary fallback={ROBOT_FALLBACK}>
+      <Suspense fallback={ROBOT_FALLBACK}>
         <div className="w-24 h-20 shrink-0"><Robot3D mood={mood} streak={streak} /></div>
       </Suspense>
     </Boundary>
   );
-}
+});
 
-export function BackgroundSlot({ mood, streak }) {
+export const BackgroundSlot = memo(function BackgroundSlot({ mood, streak }) {
   const weak = (navigator.hardwareConcurrency || 8) <= 4;
   if (weak) return null;
   return <Boundary fallback={null}><Suspense fallback={null}><ShaderBG mood={mood} streak={streak} /></Suspense></Boundary>;
-}
+});

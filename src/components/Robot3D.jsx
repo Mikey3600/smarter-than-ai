@@ -60,7 +60,7 @@ function Bot({ mood, streak }) {
 
 export default function Robot3D({ mood = 'idle', streak = 0 }) {
   return (
-    <Canvas dpr={[1, 1.5]} camera={{ position: [0, 0.2, 4.2], fov: 38 }} gl={{ antialias: true, alpha: true, powerPreference: 'low-power' }}
+    <Canvas dpr={[1, 1.25]} camera={{ position: [0, 0.2, 4.2], fov: 38 }} gl={{ antialias: false, alpha: true, powerPreference: 'low-power' }}
       onCreated={({ gl }) => gl.setClearColor(0x000000, 0)}>
       <ambientLight intensity={0.6} />
       <directionalLight position={[2, 3, 4]} intensity={1.6} />
