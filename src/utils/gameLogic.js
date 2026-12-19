@@ -17,7 +17,7 @@ export const levelsToNextTitle = (level) => (titleIndex(level) + 1) * 10 - level
 
 export const newState = (playerName = '') => ({
   playerName, lastDay: null, dayStreak: 0, coins: START_COINS, level: MIN_LEVEL, streak: 0, bestStreak: 0,
-  peakLevel: MIN_LEVEL, peakCoins: START_COINS, wins: 0, losses: 0, status: 'playing', // playing | bankrupt | won
+  peakLevel: MIN_LEVEL, peakCoins: START_COINS, wins: 0, losses: 0, aiSeen: 0, aiCaught: 0, realSeen: 0, realCaught: 0, bossWins: 0, status: 'playing', // playing | bankrupt | won
 });
 
 export const accuracy = (s) => {
@@ -29,7 +29,9 @@ export const streakBonus = (streak, bet) =>
   streak >= 3 ? Math.floor(bet * Math.min(0.5, (streak - 2) * 0.1)) : 0;
 
 // guessIsAI === null means timeout (counts as a loss)
-export function resolveRound(s, bet, guessIsAI, actualIsAI) {
+// opts.winMult scales the win payout (Duel 1.5, Boss 2) and the level gain (Boss); losses never cost more than the bet.
+export function resolveRound(s, bet, guessIsAI, actualIsAI, opts = {}) {
+  const { winMult = 1, jumpMult = 1, boss = false } = opts;
   if (s.status !== 'playing' || !BETS.includes(bet) || bet > s.coins) throw new Error('invalid bet');
   const timeout = guessIsAI === null;
   const correct = !timeout && guessIsAI === actualIsAI;
@@ -38,8 +40,9 @@ export function resolveRound(s, bet, guessIsAI, actualIsAI) {
   if (correct) {
     n.streak = s.streak + 1;
     bonus = streakBonus(n.streak, bet);
-    delta = bet + bonus;
-    n.level = Math.min(MAX_LEVEL, s.level + jumpFor(bet));
+    delta = Math.floor(bet * winMult) + bonus;
+    n.level = Math.min(MAX_LEVEL, s.level + jumpFor(bet) * jumpMult);
+    if (boss) n.bossWins = (s.bossWins || 0) + 1;
     n.wins++;
   } else {
     delta = -bet;
@@ -47,6 +50,8 @@ export function resolveRound(s, bet, guessIsAI, actualIsAI) {
     n.level = Math.max(MIN_LEVEL, s.level - jumpFor(bet));
     n.losses++;
   }
+  if (actualIsAI) { n.aiSeen = (s.aiSeen || 0) + 1; if (correct) n.aiCaught = (s.aiCaught || 0) + 1; }
+  else { n.realSeen = (s.realSeen || 0) + 1; if (correct) n.realCaught = (s.realCaught || 0) + 1; }
   n.coins = s.coins + delta;
   n.bestStreak = Math.max(s.bestStreak, n.streak);
   n.peakLevel = Math.max(s.peakLevel, n.level);
@@ -73,6 +78,33 @@ export function makeDeck(images, rng = Math.random) {
     return last;
   };
 }
+
+// Boss round: every time you stand on a level that is a multiple of 10 (10, 20, ... 90).
+export const isBossLevel = (level) => level >= 10 && level < MAX_LEVEL && level % 10 === 0;
+export const BOSS = { winMult: 2, jumpMult: 2, boss: true };
+export const DUEL = { winMult: 1.5 };
+export const bossTime = (level) => Math.max(4, timeFor(level) - 2);
+
+// Deterministic RNG + Daily Challenge: same 10 rounds for everyone on a given local date.
+export function mulberry32(a) {
+  return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+export const dayKeyOf = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+export function dailySet(images, day = dayKeyOf(), n = 10) {
+  let h = 2166136261; for (const c of day) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
+  const r = mulberry32(h); const a = images.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a.slice(0, n);
+}
+// Pair real+AI images of the same scene (context_id) for Duel mode.
+export function buildPairs(images) {
+  const by = new Map();
+  for (const im of images) { const g = by.get(im.context_id) || {}; g[im.is_ai ? 'ai' : 'real'] = im; by.set(im.context_id, g); }
+  return [...by.entries()].filter(([, g]) => g.real && g.ai).map(([id, g]) => ({ id, real: g.real, ai: g.ai }));
+}
+const DAILY_KEY = 'real_or_ai_daily_v1';
+export const loadDaily = (day = dayKeyOf()) => { const d = safeGet(DAILY_KEY); return d && d.day === day ? d : null; };
+export const saveDaily = (d) => safeSet(DAILY_KEY, d);
 
 export const DAILY_BONUS = 10;
 const dayKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;

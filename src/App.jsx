@@ -3,12 +3,16 @@ import { T } from './data/i18n';
 import {
   BETS, MAX_LEVEL, ROUND_SECONDS, newState, resolveRound, titleIndex, levelsToNextTitle,
   accuracy, makeDeck, loadGame, saveGame, loadRuns, addRun, timeFor, applyDaily,
+  isBossLevel, BOSS, DUEL, bossTime, buildPairs,
 } from './utils/gameLogic';
 import TopBar from './components/TopBar';
 import CuboidMascot from './components/CuboidMascot';
 import OnboardingCard from './components/OnboardingCard';
 import ScoreboardModal from './components/ScoreboardModal';
 import { RobotSlot, BackgroundSlot, useDeferred3D } from './components/Scene3D';
+import DailyChallenge from './components/DailyChallenge';
+import StatsModal from './components/StatsModal';
+import { drawShareCard, shareBlob } from './utils/shareCard';
 import Loupe from './components/Loupe';
 import RankCinematic from './components/RankCinematic';
 import { sfx, haptic } from './utils/sfx';
@@ -47,6 +51,12 @@ export default function App() {
   const t = T[lang];
   const play = (kind) => { sfx(kind, muted); haptic(kind); };
   const [cine, setCine] = useState(null);
+  const [mode, setMode] = useState('classic'); // classic | duel
+  const [hasPairs, setHasPairs] = useState(false);
+  const [showDaily, setShowDaily] = useState(false);
+  const [showStats, setShowStats] = useState(false);
+  const pairDeckRef = useRef(null);
+  const loaded = useRef(0);
   const on3D = useDeferred3D(Array.isArray(images) && !!current);
   const deckRef = useRef(null);
   const nextRef = useRef(null);
@@ -66,6 +76,8 @@ export default function App() {
         deckRef.current = makeDeck(list);
         nextRef.current = deckRef.current();
         preload(nextRef.current.src);
+        const pairs = buildPairs(list);
+        if (pairs.length >= 5) { pairDeckRef.current = makeDeck(pairs); setHasPairs(true); }
         setMeta({ source: d.source, source_url: d.source_url, license: d.source_license, license_url: d.source_license_url });
         setImages(list);
       })
@@ -80,15 +92,24 @@ export default function App() {
 
   const advance = useCallback(() => {
     if (!deckRef.current) return;
-    const img = nextRef.current || deckRef.current();
-    nextRef.current = deckRef.current();
-    preload(nextRef.current.src);
+    let img;
+    if (mode === 'duel' && pairDeckRef.current) {
+      const p = pairDeckRef.current();
+      const order = Math.random() < 0.5 ? [p.real, p.ai] : [p.ai, p.real];
+      img = { id: `d${p.id}`, duel: order, src: order[0].src, is_ai: false };
+      order.forEach((o) => preload(o.src));
+    } else {
+      img = nextRef.current || deckRef.current();
+      nextRef.current = deckRef.current();
+      preload(nextRef.current.src);
+    }
+    loaded.current = 0;
     setCurrent(img);
     setImgReady(false);
     setResult(null);
-    setTimeLeft(timeFor(game.level));
+    setTimeLeft(isBossLevel(game.level) ? bossTime(game.level) : timeFor(game.level));
     say('waiting', 'waiting');
-  }, [say, game.level]);
+  }, [say, game.level, mode]);
 
   // first round starts as soon as the photos are ready (no name form, no rules wall)
   useEffect(() => {
@@ -112,9 +133,11 @@ export default function App() {
   const affordable = BETS.filter((b) => b <= game.coins);
   const activeBet = affordable.includes(bet) ? bet : affordable[affordable.length - 1] ?? BETS[0];
 
-  const answer = useCallback((guessIsAI) => {
+  const boss = isBossLevel(game.level);
+  const opts = boss ? BOSS : mode === 'duel' ? DUEL : {};
+  const answer = useCallback((guessIsAI, actualOverride) => {
     if (!current || result || game.status !== 'playing') return;
-    const res = resolveRound(game, activeBet, guessIsAI, current.is_ai);
+    const res = resolveRound(game, activeBet, guessIsAI, actualOverride ?? current.is_ai, opts);
     setResult(res);
     setGame(res.state);
     if (res.state.status !== 'playing') setRuns((r) => addRun(r, res.state));
@@ -129,7 +152,9 @@ export default function App() {
     play(res.state.status === 'bankrupt' ? 'bust' : res.rank === 'up' ? 'rank' : res.rank === 'down' ? 'rankdown'
       : res.timeout ? 'timeout' : res.correct && res.state.streak >= 3 ? 'streak' : res.correct ? 'right' : 'wrong');
     if (res.rank) setCine({ kind: res.rank, title: res.rankTitle });
-  }, [current, result, game, activeBet, say, muted]);
+  }, [current, result, game, activeBet, say, muted, opts.winMult, opts.jumpMult]);
+  // Duel: guess 'real' about the picked image -> correct only if the picked one is real
+  const pickDuel = (side) => answerRef.current(false, current.duel[side].is_ai);
   answerRef.current = answer;
 
   const handleNext = useCallback(() => {
@@ -151,7 +176,7 @@ export default function App() {
     return () => clearTimeout(id);
   }, [result, game.status, showScoreboard, showRules, handleNext]);
 
-  const roundTime = timeFor(game.level);
+  const roundTime = boss ? bossTime(game.level) : timeFor(game.level);
 
   // countdown starts only once the image is visible
   useEffect(() => {
@@ -182,6 +207,8 @@ export default function App() {
       if (['1', '2', '3'].includes(k)) {
         const b = BETS[Number(k) - 1];
         if (b <= game.coins) setBet(b);
+      } else if (current.duel) {
+        if (k === 'arrowleft') { e.preventDefault(); pickDuel(0); } else if (k === 'arrowright') { e.preventDefault(); pickDuel(1); }
       } else if (k === 'r' || k === 'arrowleft') { e.preventDefault(); answer(false); }
       else if (k === 'a' || k === 'arrowright') { e.preventDefault(); answer(true); }
     };
@@ -192,9 +219,15 @@ export default function App() {
   const share = async () => {
     const text = t.shareText(t.titles[titleIndex(game.peakLevel)], game.peakLevel, game.peakCoins);
     try {
-      if (navigator.share) await navigator.share({ text });
-      else { await navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 1500); }
-    } catch { /* user cancelled */ }
+      const blob = await drawShareCard({
+        name: game.playerName, title: t.titles[titleIndex(game.peakLevel)], level: game.peakLevel, coins: game.peakCoins,
+        acc: accuracy(game), best: game.bestStreak,
+        label: { level: t.levelLabel, coins: t.coinsLabel, acc: t.statsAcc, best: t.statsBest, cta: t.title },
+      });
+      if ((await shareBlob(blob, text)) === 'downloaded') { setCopied(true); setTimeout(() => setCopied(false), 1500); }
+    } catch {
+      try { if (navigator.share) await navigator.share({ text }); else await navigator.clipboard.writeText(text); } catch { /* cancelled */ }
+    }
   };
 
   const title = t.titles[titleIndex(game.level)];
@@ -264,6 +297,20 @@ export default function App() {
               </p>
             </div>
 
+            <div className="flex items-center gap-2 font-mono text-[11px]">
+              {['classic', ...(hasPairs ? ['duel'] : [])].map((m) => (
+                <button key={m} type="button" onClick={() => { if (m !== mode) { setMode(m); setCurrent(null); setResult(null); } }}
+                  className={`px-3 py-1.5 rounded-md border cursor-pointer ${mode === m ? 'bg-white text-black border-white font-bold' : 'border-[#262626] text-neutral-400 hover:text-white'}`}>
+                  {m === 'classic' ? t.modeClassic : t.modeDuel}
+                </button>
+              ))}
+              <button type="button" onClick={() => setShowDaily(true)} className="px-3 py-1.5 rounded-md border border-amber-500/40 text-amber-300 hover:bg-amber-500/10 cursor-pointer">📅 {t.modeDaily}</button>
+              <button type="button" onClick={() => setShowStats(true)} aria-label={t.statsTitle} className="ml-auto px-2.5 py-1.5 rounded-md border border-[#262626] text-neutral-400 hover:text-white cursor-pointer">📊</button>
+            </div>
+            {boss && !result && (
+              <div className="rounded-lg border border-rose-500/60 bg-rose-500/10 px-3 py-2 text-center font-mono text-xs font-bold text-rose-300 animate-pulse">👹 {t.boss}</div>
+            )}
+
             {/* Coins + streak */}
             <div className="grid grid-cols-2 gap-3 font-mono">
               <div className="rounded-xl border border-[#262626] bg-neutral-950 px-4 py-2.5">
@@ -277,6 +324,32 @@ export default function App() {
             </div>
 
             {/* Image */}
+            {current.duel ? (
+              <div className="w-full max-w-[460px] mx-auto space-y-2">
+                <p className="text-center font-mono text-xs text-neutral-300">{t.duelPrompt}</p>
+                <div className="relative grid grid-cols-2 gap-2">
+                  {current.duel.map((im, side) => (
+                    <button key={im.id} type="button" disabled={!imgReady || !!result} onClick={() => pickDuel(side)}
+                      className={`relative aspect-square rounded-xl border overflow-hidden cursor-pointer card-in ${result ? (im.is_ai ? 'border-rose-500/70' : 'border-emerald-500/70') : 'border-[#262626] hover:border-white'}`}>
+                      <img src={im.src} alt="" draggable={false}
+                        onLoad={() => { errCount.current = 0; if (++loaded.current >= 2) setImgReady(true); }}
+                        onError={() => { if (++errCount.current > 5) setImages('missing'); else advance(); }}
+                        className={`absolute inset-0 w-full h-full object-cover select-none transition-opacity duration-200 ${imgReady ? 'opacity-100' : 'opacity-0'}`} />
+                      {result && (
+                        <span className={`card-flip absolute bottom-2 left-2 font-mono text-[10px] font-bold px-2 py-0.5 rounded border backdrop-blur ${im.is_ai ? 'bg-rose-500/20 text-rose-200 border-rose-500/50' : 'bg-emerald-500/20 text-emerald-200 border-emerald-500/50'}`}>
+                          {im.is_ai ? t.wasAI : t.wasReal}
+                        </span>
+                      )}
+                    </button>
+                  ))}
+                  {!result && imgReady && (
+                    <div className="absolute -top-1 left-0 right-0 h-1.5 bg-black/50 rounded">
+                      <div className={`h-full rounded transition-[width] duration-100 ease-linear ${lowTime ? 'bg-rose-500' : 'bg-white'}`} style={{ width: `${(timeLeft / roundTime) * 100}%` }} />
+                    </div>
+                  )}
+                </div>
+              </div>
+            ) : (
             <div className={`relative w-full max-w-[420px] mx-auto aspect-square rounded-xl border border-[#262626] bg-neutral-950 overflow-hidden ${result ? (result.correct ? 'cuboid-right' : 'cuboid-wrong') : 'card-in'} ${game.streak >= 3 ? 'combo' : ''}`}
               style={game.streak >= 3 ? { '--g': `${Math.min(game.streak, 10) * 3}px` } : undefined}>
               <Loupe src={current.src} disabled={!imgReady || !!result}>
@@ -306,6 +379,7 @@ export default function App() {
                 </span>
               )}
             </div>
+            )}
 
             {/* Action area */}
             {!result ? (
@@ -320,6 +394,7 @@ export default function App() {
                     </button>
                   ))}
                 </div>
+                {!current.duel && (
                 <div className="grid grid-cols-2 gap-3">
                   <button type="button" disabled={!imgReady} onClick={() => answer(false)}
                     className="py-4 rounded-xl border border-emerald-500/40 bg-neutral-950 hover:bg-emerald-400 hover:text-black font-mono text-sm font-bold transition-colors disabled:opacity-40 cursor-pointer">
@@ -330,6 +405,7 @@ export default function App() {
                     🤖 {t.ai}
                   </button>
                 </div>
+                )}
                 <p className="hidden sm:block text-center font-mono text-[11px] text-neutral-600">{t.shortcutsHint}</p>
               </div>
             ) : (
@@ -374,6 +450,8 @@ export default function App() {
       </main>
 
       {cine && <RankCinematic kind={cine.kind} title={cine.title} label={cine.kind === 'up' ? 'RANK UP' : 'RANK DOWN'} onDone={() => setCine(null)} />}
+      {showDaily && Array.isArray(images) && <DailyChallenge t={t} images={images} muted={muted} onClose={() => setShowDaily(false)} />}
+      {showStats && <StatsModal t={t} game={game} onClose={() => setShowStats(false)} onCard={share} />}
       {showScoreboard && <ScoreboardModal t={t} scoreboard={runs} onClose={() => setShowScoreboard(false)} />}
       {showRules && (
         <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-xs flex items-center justify-center p-4">
