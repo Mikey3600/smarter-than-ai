@@ -8,6 +8,7 @@ import TopBar from './components/TopBar';
 import CuboidMascot from './components/CuboidMascot';
 import OnboardingCard from './components/OnboardingCard';
 import ScoreboardModal from './components/ScoreboardModal';
+import { RobotSlot, BackgroundSlot, useDeferred3D } from './components/Scene3D';
 import Loupe from './components/Loupe';
 import RankCinematic from './components/RankCinematic';
 import { sfx, haptic } from './utils/sfx';
@@ -46,6 +47,7 @@ export default function App() {
   const t = T[lang];
   const play = (kind) => { sfx(kind, muted); haptic(kind); };
   const [cine, setCine] = useState(null);
+  const on3D = useDeferred3D(Array.isArray(images) && !!current);
   const deckRef = useRef(null);
   const nextRef = useRef(null);
   const answerRef = useRef(null);
@@ -201,12 +203,14 @@ export default function App() {
   const lowTime = timeLeft <= 3;
 
   return (
-    <div className="min-h-screen bg-black text-neutral-100 flex flex-col overflow-x-hidden">
+    <div className="isolate relative min-h-screen bg-black text-neutral-100 flex flex-col overflow-x-hidden">
+      {on3D && <BackgroundSlot mood={mood} streak={game.streak} />}
       <TopBar lang={lang} setLang={setLang} t={t}
         onOpenScoreboard={() => setShowScoreboard(true)} onOpenRules={() => setShowRules(true)} />
 
       <main className="flex-1 w-full max-w-xl mx-auto px-4 py-5 flex flex-col items-center gap-5">
-        <CuboidMascot mood={mood} line={line} compact />
+        <CuboidMascot mood={mood} line={line} compact
+          art={on3D ? <RobotSlot mood={mood} streak={game.streak} fallback={<div className="w-24 h-20 shrink-0" />} /> : null} />
 
         {toast && (
           <div className="w-full rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-center font-mono text-xs text-amber-200">{toast}</div>

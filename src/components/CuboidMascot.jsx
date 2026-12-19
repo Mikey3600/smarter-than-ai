@@ -17,7 +17,7 @@ const ANIM_CLASS = {
   troll: 'cuboid-troll',
 };
 
-export default function CuboidMascot({ mood = 'idle', line = '', compact = false }) {
+export default function CuboidMascot({ mood = 'idle', line = '', compact = false, art = null }) {
   const [pokeCount, setPokeCount] = useState(0);
 
   const faceKey = mood === 'idle' && pokeCount % 2 === 1 ? 'idleAlt' : mood;
@@ -26,7 +26,8 @@ export default function CuboidMascot({ mood = 'idle', line = '', compact = false
 
   return (
     <div className={compact ? 'flex items-center gap-2 select-none w-full' : 'flex flex-col items-center gap-3 select-none'}>
-      <div className={compact ? 'w-16 h-14 shrink-0 flex items-center justify-center' : ''}>
+      {art}
+      <div className={art ? 'hidden' : compact ? 'w-16 h-14 shrink-0 flex items-center justify-center' : ''}>
       <div className={compact ? 'scale-[0.6]' : ''}>
       <button
         type="button"
