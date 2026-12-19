@@ -8,6 +8,9 @@ import TopBar from './components/TopBar';
 import CuboidMascot from './components/CuboidMascot';
 import OnboardingCard from './components/OnboardingCard';
 import ScoreboardModal from './components/ScoreboardModal';
+import Loupe from './components/Loupe';
+import RankCinematic from './components/RankCinematic';
+import { sfx, haptic } from './utils/sfx';
 
 const pick = (arr) => (arr && arr.length ? arr[Math.floor(Math.random() * arr.length)] : '');
 const srcOf = (s) => s.replace(/^\.\//, '/');
@@ -17,23 +20,6 @@ const MUTE_KEY = 'real_or_ai_muted';
 const lsGet = (k, d) => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch { /* ignore */ } };
 
-// tiny synth so the game has feedback without shipping audio files
-let audioCtx;
-function beep(kind) {
-  try {
-    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-    const notes = { right: [660, 880], wrong: [220, 150], rank: [523, 659, 784], timeout: [180, 120] }[kind] || [440];
-    notes.forEach((f, i) => {
-      const o = audioCtx.createOscillator(); const g = audioCtx.createGain();
-      o.type = kind === 'wrong' || kind === 'timeout' ? 'sawtooth' : 'triangle';
-      o.frequency.value = f; o.connect(g); g.connect(audioCtx.destination);
-      const t0 = audioCtx.currentTime + i * 0.11;
-      g.gain.setValueAtTime(0.06, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.2);
-      o.start(t0); o.stop(t0 + 0.22);
-    });
-  } catch { /* audio unavailable */ }
-}
-
 export default function App() {
   const [lang, setLangState] = useState(() => (T[lsGet(LANG_KEY, 'hinglish')] ? lsGet(LANG_KEY, 'hinglish') : 'hinglish'));
   const setLang = (l) => { setLangState(l); lsSet(LANG_KEY, l); };
@@ -41,6 +27,7 @@ export default function App() {
   const [toast, setToast] = useState('');
   const [meta, setMeta] = useState(null);
   const errCount = useRef(0);
+  const lastTick = useRef(99);
   const [game, setGame] = useState(() => loadGame());
   const [runs, setRuns] = useState(() => loadRuns());
   const started = true; // instant play: no setup screen between the visitor and the first round
@@ -57,7 +44,8 @@ export default function App() {
   const [copied, setCopied] = useState(false);
 
   const t = T[lang];
-  const play = (kind) => { if (!muted) beep(kind); };
+  const play = (kind) => { sfx(kind, muted); haptic(kind); };
+  const [cine, setCine] = useState(null);
   const deckRef = useRef(null);
   const nextRef = useRef(null);
   const answerRef = useRef(null);
@@ -136,8 +124,9 @@ export default function App() {
     else if (res.correct && res.state.streak >= 3) say('streak', 'right');
     else if (!res.correct && activeBet === 10) say('bigLoss', 'wrong');
     else say(res.correct ? 'right' : 'wrong', res.correct ? 'right' : 'wrong');
-    play(res.rank === 'up' ? 'rank' : res.timeout ? 'timeout' : res.correct ? 'right' : 'wrong');
-    try { navigator.vibrate?.(res.correct ? 25 : [70, 40, 70]); } catch { /* ignore */ }
+    play(res.state.status === 'bankrupt' ? 'bust' : res.rank === 'up' ? 'rank' : res.rank === 'down' ? 'rankdown'
+      : res.timeout ? 'timeout' : res.correct && res.state.streak >= 3 ? 'streak' : res.correct ? 'right' : 'wrong');
+    if (res.rank) setCine({ kind: res.rank, title: res.rankTitle });
   }, [current, result, game, activeBet, say, muted]);
   answerRef.current = answer;
 
@@ -169,6 +158,8 @@ export default function App() {
     const id = setInterval(() => {
       const left = Math.max(0, (endAt - Date.now()) / 1000);
       setTimeLeft(left);
+      if (left > 0 && left <= 3 && Math.ceil(left) !== Math.ceil(lastTick.current)) sfx('tick', muted);
+      lastTick.current = left;
       if (left <= 0) { clearInterval(id); answerRef.current(null); }
     }, 100);
     return () => clearInterval(id);
@@ -273,16 +264,18 @@ export default function App() {
             <div className="grid grid-cols-2 gap-3 font-mono">
               <div className="rounded-xl border border-[#262626] bg-neutral-950 px-4 py-2.5">
                 <div className="text-[11px] text-neutral-500">{t.coinsLabel}</div>
-                <div className="text-lg font-bold text-amber-300">🪙 {game.coins}</div>
+                <div key={game.coins} className="pop text-lg font-bold text-amber-300">🪙 {game.coins}</div>
               </div>
               <div className="rounded-xl border border-[#262626] bg-neutral-950 px-4 py-2.5">
                 <div className="text-[11px] text-neutral-500">{t.streakLabel}</div>
-                <div className="text-lg font-bold text-emerald-400">🔥 {game.streak}</div>
+                <div key={game.streak} className="pop text-lg font-bold text-emerald-400">🔥 {game.streak}</div>
               </div>
             </div>
 
             {/* Image */}
-            <div className={`relative w-full max-w-[420px] mx-auto aspect-square rounded-xl border border-[#262626] bg-neutral-950 overflow-hidden ${result ? (result.correct ? 'cuboid-right' : 'cuboid-wrong') : ''}`}>
+            <div className={`relative w-full max-w-[420px] mx-auto aspect-square rounded-xl border border-[#262626] bg-neutral-950 overflow-hidden ${result ? (result.correct ? 'cuboid-right' : 'cuboid-wrong') : 'card-in'} ${game.streak >= 3 ? 'combo' : ''}`}
+              style={game.streak >= 3 ? { '--g': `${Math.min(game.streak, 10) * 3}px` } : undefined}>
+              <Loupe src={current.src} disabled={!imgReady || !!result}>
               <img
                 key={current.id}
                 src={current.src}
@@ -290,8 +283,9 @@ export default function App() {
                 draggable={false}
                 onLoad={() => { errCount.current = 0; setImgReady(true); }}
                 onError={() => { if (++errCount.current > 5) setImages('missing'); else advance(); }}
-                className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-200 ${imgReady ? 'opacity-100' : 'opacity-0'}`}
+                className={`absolute inset-0 w-full h-full object-cover select-none transition-opacity duration-200 ${imgReady ? 'opacity-100' : 'opacity-0'}`}
               />
+              </Loupe>
               {!result && imgReady && (
                 <div className="absolute top-0 left-0 right-0 h-1.5 bg-black/50">
                   <div className={`h-full transition-[width] duration-100 ease-linear ${lowTime ? 'bg-rose-500' : 'bg-white'}`}
@@ -302,7 +296,7 @@ export default function App() {
                 <div className="absolute inset-0 flex items-center justify-center font-mono text-xs text-neutral-500">{t.loading}</div>
               )}
               {result && (
-                <span className={`absolute bottom-3 left-3 font-mono text-xs font-bold px-2.5 py-1 rounded border backdrop-blur ${current.is_ai
+                <span className={`card-flip absolute bottom-3 left-3 font-mono text-xs font-bold px-2.5 py-1 rounded border backdrop-blur ${current.is_ai
                   ? 'bg-rose-500/20 text-rose-200 border-rose-500/50' : 'bg-emerald-500/20 text-emerald-200 border-emerald-500/50'}`}>
                   {current.is_ai ? t.wasAI : t.wasReal}
                 </span>
@@ -375,6 +369,7 @@ export default function App() {
         )}
       </main>
 
+      {cine && <RankCinematic kind={cine.kind} title={cine.title} label={cine.kind === 'up' ? 'RANK UP' : 'RANK DOWN'} onDone={() => setCine(null)} />}
       {showScoreboard && <ScoreboardModal t={t} scoreboard={runs} onClose={() => setShowScoreboard(false)} />}
       {showRules && (
         <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-xs flex items-center justify-center p-4">
