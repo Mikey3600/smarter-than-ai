@@ -32,7 +32,7 @@ function Bot({ mood, streak }) {
     <group ref={g}>
       <mesh>
         <boxGeometry args={[1.5, 1.2, 1.2]} />
-        <meshStandardMaterial color="#111827" metalness={0.85} roughness={0.3} />
+        <meshStandardMaterial color="#374151" metalness={0.6} roughness={0.35} />
       </mesh>
       <mesh position={[0, 0, 0.61]}>
         <boxGeometry args={[1.25, 0.9, 0.02]} />
@@ -64,7 +64,8 @@ export default function Robot3D({ mood = 'idle', streak = 0 }) {
       onCreated={({ gl }) => gl.setClearColor(0x000000, 0)}>
       <ambientLight intensity={0.6} />
       <directionalLight position={[2, 3, 4]} intensity={1.6} />
-      <pointLight position={[-3, -1, 2]} intensity={1.2} color="#60a5fa" />
+      <pointLight position={[-3, -1, 2]} intensity={2.2} color="#60a5fa" />
+      <pointLight position={[3, 2, -2]} intensity={2} color="#f472b6" />
       <Bot mood={mood} streak={streak} />
     </Canvas>
   );
