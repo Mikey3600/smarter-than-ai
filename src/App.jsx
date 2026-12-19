@@ -1,8 +1,9 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
+import { track } from '@vercel/analytics';
 import { T } from './data/i18n';
 import {
   BETS, MAX_LEVEL, ROUND_SECONDS, newState, resolveRound, titleIndex, levelsToNextTitle,
-  accuracy, makeDeck, loadGame, saveGame, loadRuns, addRun, timeFor, applyDaily,
+  accuracy, makeDeck, makeTieredDeck, loadGame, saveGame, loadRuns, addRun, timeFor, applyDaily,
   isBossLevel, BOSS, DUEL, bossTime, buildPairs,
 } from './utils/gameLogic';
 import TopBar from './components/TopBar';
@@ -73,7 +74,7 @@ export default function App() {
         if (dead) return;
         const list = (d.images || []).map((x) => ({ ...x, src: srcOf(x.src) }));
         if (!list.length) return setImages('missing');
-        deckRef.current = makeDeck(list);
+        deckRef.current = makeTieredDeck(list);
         nextRef.current = deckRef.current();
         preload(nextRef.current.src);
         const pairs = buildPairs(list);
@@ -99,8 +100,8 @@ export default function App() {
       img = { id: `d${p.id}`, duel: order, src: order[0].src, is_ai: false };
       order.forEach((o) => preload(o.src));
     } else {
-      img = nextRef.current || deckRef.current();
-      nextRef.current = deckRef.current();
+      img = nextRef.current || deckRef.current(game.level);
+      nextRef.current = deckRef.current(game.level);
       preload(nextRef.current.src);
     }
     loaded.current = 0;
@@ -140,6 +141,7 @@ export default function App() {
     const res = resolveRound(game, activeBet, guessIsAI, actualOverride ?? current.is_ai, opts);
     setResult(res);
     setGame(res.state);
+    try { track('round', { id: String(current.id), correct: res.correct ? 1 : 0, bet: activeBet, mode: current.duel ? 'duel' : boss ? 'boss' : 'classic', level: game.level }); } catch { /* analytics optional */ }
     if (res.state.status !== 'playing') setRuns((r) => addRun(r, res.state));
     const was = titleIndex(game.level); const now = titleIndex(res.state.level);
     res.rank = now > was ? 'up' : now < was ? 'down' : null;
@@ -409,7 +411,7 @@ export default function App() {
                 <p className="hidden sm:block text-center font-mono text-[11px] text-neutral-600">{t.shortcutsHint}</p>
               </div>
             ) : (
-              <div className="space-y-3">
+              <div className="space-y-3" role="status" aria-live="polite">
                 {result.rank && (
                   <div className={`rounded-lg border px-3 py-2 text-center font-mono text-sm font-bold ${result.rank === 'up' ? 'border-amber-400/60 bg-amber-400/10 text-amber-200' : 'border-rose-500/50 bg-rose-500/10 text-rose-300'}`}>
                     {result.rank === 'up' ? t.rankUp(result.rankTitle) : t.rankDown(result.rankTitle)}

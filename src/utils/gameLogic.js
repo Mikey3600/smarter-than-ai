@@ -106,6 +106,18 @@ const DAILY_KEY = 'real_or_ai_daily_v1';
 export const loadDaily = (day = dayKeyOf()) => { const d = safeGet(DAILY_KEY); return d && d.day === day ? d : null; };
 export const saveDaily = (d) => safeSet(DAILY_KEY, d);
 
+// Difficulty tiers: images may carry difficulty 1 (easy) .. 3 (hard) from scripts/tag_difficulty.py.
+export const tierFor = (level) => (level < 30 ? 1 : level < 70 ? 2 : 3);
+export function makeTieredDeck(images, rng = Math.random) {
+  const tagged = images.some((i) => i.difficulty);
+  if (!tagged) return makeDeck(images, rng);
+  const decks = { 1: [], 2: [], 3: [] };
+  for (const i of images) decks[i.difficulty || 2].push(i);
+  const made = {}; for (const k of [1, 2, 3]) if (decks[k].length >= 4) made[k] = makeDeck(decks[k], rng);
+  const all = makeDeck(images, rng);
+  return (level = 1) => (made[tierFor(level)] || all)();
+}
+
 export const DAILY_BONUS = 10;
 const dayKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 // First visit of a new day while mid-run: +10 coins and a day streak. Returns { state, bonus, dayStreak }.

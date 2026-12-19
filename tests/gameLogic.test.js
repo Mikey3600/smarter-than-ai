@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
 import {
   BETS, MAX_LEVEL, newState, resolveRound, makeDeck, timeFor, applyDaily, streakBonus,
-  loadGame, saveGame, titleIndex, isBossLevel, BOSS, DUEL, bossTime, dailySet, buildPairs, mulberry32,
+  loadGame, saveGame, titleIndex, isBossLevel, BOSS, DUEL, bossTime, dailySet, buildPairs, mulberry32, tierFor, makeTieredDeck,
 } from '../src/utils/gameLogic';
 
 const rng = (seed = 1) => () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
@@ -108,4 +108,15 @@ describe('modes', () => {
     expect(p).toHaveLength(1); expect(p[0].id).toBe('a');
   });
   it('mulberry32 is stable', () => { const r = mulberry32(1); expect(r()).toBe(mulberry32(1)()); });
+});
+
+describe('difficulty tiers', () => {
+  it('maps level to tier', () => { expect([1, 29, 30, 69, 70, 100].map(tierFor)).toEqual([1, 1, 2, 2, 3, 3]); });
+  it('serves harder images at higher levels and falls back when untagged', () => {
+    const imgs = Array.from({ length: 30 }, (_, i) => ({ id: i, difficulty: (i % 3) + 1 }));
+    const d = makeTieredDeck(imgs);
+    for (let i = 0; i < 20; i++) { expect(d(5).difficulty).toBe(1); expect(d(90).difficulty).toBe(3); }
+    const plain = makeTieredDeck([{ id: 1 }, { id: 2 }, { id: 3 }]);
+    expect(plain(50)).toBeTruthy();
+  });
 });
