@@ -14,6 +14,7 @@ import { RobotSlot, BackgroundSlot, useDeferred3D } from './components/Scene3D';
 import DailyChallenge from './components/DailyChallenge';
 import StatsModal from './components/StatsModal';
 import { drawShareCard, shareBlob } from './utils/shareCard';
+import { usePageVisible } from './utils/useVisible';
 import Loupe from './components/Loupe';
 import RankCinematic from './components/RankCinematic';
 import { sfx, haptic } from './utils/sfx';
@@ -51,6 +52,7 @@ export default function App() {
 
   const t = T[lang];
   const play = (kind) => { sfx(kind, muted); haptic(kind); };
+  usePageVisible(); // keeps html[data-hidden] in sync so CSS loops pause in background tabs
   const [cine, setCine] = useState(null);
   const [mode, setMode] = useState('classic'); // classic | duel
   const [hasPairs, setHasPairs] = useState(false);
@@ -249,17 +251,17 @@ export default function App() {
   const lowTime = timeLeft <= 3;
 
   return (
-    <div className="isolate relative min-h-screen bg-black text-neutral-100 flex flex-col overflow-x-hidden">
+    <div className="isolate relative h-[100dvh] bg-black text-neutral-100 flex flex-col overflow-hidden overscroll-none select-none pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
       {on3D && <BackgroundSlot mood={mood} streak={game.streak} />}
       <TopBar lang={lang} setLang={setLang} t={t}
         onOpenScoreboard={() => setShowScoreboard(true)} onOpenRules={() => setShowRules(true)} />
 
-      <main className="flex-1 w-full max-w-xl mx-auto px-4 py-5 flex flex-col items-center gap-5">
+      <main className="flex-1 min-h-0 w-full max-w-[540px] mx-auto px-3 py-2 sm:px-4 sm:py-4 flex flex-col items-center gap-2 sm:gap-3 overflow-y-auto overscroll-none">
         <CuboidMascot mood={mood} line={line} compact
           art={on3D ? <RobotSlot mood={mood} streak={game.streak} /> : null} />
 
         {toast && (
-          <div className="w-full rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-center font-mono text-xs text-amber-200">{toast}</div>
+          <div className="fixed inset-x-3 top-[calc(env(safe-area-inset-top)+56px)] z-30 mx-auto max-w-[500px] rounded-lg border border-amber-500/40 bg-black/90 px-3 py-2 text-center font-mono text-xs text-amber-200 break-words">{toast}</div>
         )}
         {images === null ? (
           <p className="font-mono text-sm text-neutral-400">{t.loading}</p>
@@ -291,11 +293,11 @@ export default function App() {
             </div>
           </div>
         ) : current ? (
-          <div className="w-full space-y-4">
+          <div className="w-full flex-1 min-h-0 flex flex-col gap-2 sm:gap-3">
             {/* Title + level */}
-            <div className="space-y-2">
+            <div className="space-y-1 shrink-0">
               <div className="flex items-end justify-between gap-3">
-                <h1 className="font-mono text-xl sm:text-2xl font-bold text-white truncate">{title}</h1>
+                <h1 className="font-mono text-lg sm:text-2xl font-bold text-white truncate min-w-0">{title}</h1>
                 <span className="font-mono text-xs text-neutral-400 shrink-0 flex items-center gap-2">
                   <button type="button" onClick={renamePlayer} className="hover:text-white cursor-pointer truncate max-w-[90px]">@{game.playerName || 'Player'}</button>
                   <button type="button" onClick={toggleMute} aria-label="sound" className="cursor-pointer">{muted ? '🔇' : '🔊'}</button>
@@ -303,40 +305,45 @@ export default function App() {
                 </span>
               </div>
               <div className="h-1.5 rounded-full bg-neutral-900 overflow-hidden">
-                <div className="h-full bg-white transition-all duration-500" style={{ width: `${game.level}%` }} />
+                <div className="h-full w-full bg-white origin-left transition-transform duration-500" style={{ transform: `scaleX(${game.level / 100})` }} />
               </div>
-              <p className="font-mono text-[11px] text-neutral-500">
+              <p className="font-mono text-[10px] sm:text-[11px] text-neutral-500 truncate">
                 {nextTitle ? t.toNext(nextTitle, levelsToNextTitle(game.level)) : t.maxLevelLine}
               </p>
             </div>
 
-            <div className="flex items-center gap-2 font-mono text-[11px]">
+            <div className="flex items-center gap-2 font-mono text-[11px] shrink-0 overflow-x-auto whitespace-nowrap">
               {['classic', ...(hasPairs ? ['duel'] : [])].map((m) => (
                 <button key={m} type="button" onClick={() => { if (m !== mode) { setMode(m); setCurrent(null); setResult(null); } }}
-                  className={`px-3 py-1.5 rounded-md border cursor-pointer ${mode === m ? 'bg-white text-black border-white font-bold' : 'border-[#262626] text-neutral-400 hover:text-white'}`}>
+                  className={`px-3 min-h-[44px] rounded-md border cursor-pointer ${mode === m ? 'bg-white text-black border-white font-bold' : 'border-[#262626] text-neutral-400 hover:text-white'}`}>
                   {m === 'classic' ? t.modeClassic : t.modeDuel}
                 </button>
               ))}
-              <button type="button" onClick={() => setShowDaily(true)} className="px-3 py-1.5 rounded-md border border-amber-500/40 text-amber-300 hover:bg-amber-500/10 cursor-pointer">📅 {t.modeDaily}</button>
-              <button type="button" onClick={() => setShowStats(true)} aria-label={t.statsTitle} className="ml-auto px-2.5 py-1.5 rounded-md border border-[#262626] text-neutral-400 hover:text-white cursor-pointer">📊</button>
+              <button type="button" onClick={() => setShowDaily(true)} className="px-3 min-h-[44px] rounded-md border border-amber-500/40 text-amber-300 hover:bg-amber-500/10 cursor-pointer">📅 {t.modeDaily}</button>
+              <button type="button" onClick={() => setShowStats(true)} aria-label={t.statsTitle} className="ml-auto px-3 min-h-[44px] rounded-md border border-[#262626] text-neutral-400 hover:text-white cursor-pointer">📊</button>
             </div>
-            {boss && !result && (
-              <div className="rounded-lg border border-rose-500/60 bg-rose-500/10 px-3 py-2 text-center font-mono text-xs font-bold text-rose-300 animate-pulse">👹 {t.boss}</div>
-            )}
-
             {/* Coins + streak */}
-            <div className="grid grid-cols-2 gap-3 font-mono">
-              <div className="rounded-xl border border-[#262626] bg-neutral-950 px-4 py-2.5">
-                <div className="text-[11px] text-neutral-500">{t.coinsLabel}</div>
+            <div className="grid grid-cols-2 gap-2 font-mono shrink-0">
+              <div className="rounded-xl border border-[#262626] bg-neutral-950 px-3 h-12 flex items-center justify-between gap-2 min-w-0">
+                <div className="text-[11px] text-neutral-500 truncate">{t.coinsLabel}</div>
                 <div key={game.coins} className="pop text-lg font-bold text-amber-300">🪙 {game.coins}</div>
               </div>
-              <div className="rounded-xl border border-[#262626] bg-neutral-950 px-4 py-2.5">
-                <div className="text-[11px] text-neutral-500">{t.streakLabel}</div>
+              <div className="rounded-xl border border-[#262626] bg-neutral-950 px-3 h-12 flex items-center justify-between gap-2 min-w-0">
+                <div className="text-[11px] text-neutral-500 truncate">{t.streakLabel}</div>
                 <div key={game.streak} className="pop text-lg font-bold text-emerald-400">🔥 {game.streak}</div>
               </div>
             </div>
 
-            {/* Image */}
+            {/* Image (fixed square area; banners are overlays so nothing shifts) */}
+            <div className="relative flex-1 min-h-[160px] w-full flex items-center justify-center [container-type:size]">
+            {boss && !result && (
+              <div className="absolute top-1 inset-x-1 z-10 pointer-events-none rounded-lg border border-rose-500/60 bg-black/80 px-2 py-1 text-center font-mono text-[11px] font-bold text-rose-300 break-words">👹 {t.boss}</div>
+            )}
+            {result?.rank && (
+              <div className={`absolute top-1 inset-x-1 z-10 pointer-events-none rounded-lg border bg-black/85 px-2 py-1 text-center font-mono text-xs font-bold break-words ${result.rank === 'up' ? 'border-amber-400/60 text-amber-200' : 'border-rose-500/50 text-rose-300'}`}>
+                {result.rank === 'up' ? t.rankUp(result.rankTitle) : t.rankDown(result.rankTitle)}
+              </div>
+            )}
             {current.duel ? (
               <div className="w-full max-w-[460px] mx-auto space-y-2">
                 <p className="text-center font-mono text-xs text-neutral-300">{t.duelPrompt}</p>
@@ -357,13 +364,13 @@ export default function App() {
                   ))}
                   {!result && imgReady && (
                     <div className="absolute -top-1 left-0 right-0 h-1.5 bg-black/50 rounded">
-                      <div className={`h-full rounded transition-[width] duration-100 ease-linear ${lowTime ? 'bg-rose-500' : 'bg-white'}`} style={{ width: `${(timeLeft / roundTime) * 100}%` }} />
+                      <div className={`h-full w-full rounded origin-left transition-transform duration-100 ease-linear ${lowTime ? 'bg-rose-500' : 'bg-white'}`} style={{ transform: `scaleX(${timeLeft / roundTime})` }} />
                     </div>
                   )}
                 </div>
               </div>
             ) : (
-            <div className={`relative w-full max-w-[420px] mx-auto aspect-square rounded-xl border border-[#262626] bg-neutral-950 overflow-hidden ${result ? (result.correct ? 'cuboid-right' : 'cuboid-wrong') : 'card-in'} ${game.streak >= 3 ? 'combo' : ''}`}
+            <div className={`relative w-[min(100cqw,100cqh)] h-[min(100cqw,100cqh)] rounded-xl border border-[#262626] bg-neutral-950 overflow-hidden ${result ? (result.correct ? 'cuboid-right' : 'cuboid-wrong') : 'card-in'} ${game.streak >= 3 ? 'combo' : ''}`}
               style={game.streak >= 3 ? { '--g': `${Math.min(game.streak, 10) * 3}px` } : undefined}>
               <Loupe src={current.src} disabled={!imgReady || !!result}>
               <img
@@ -378,8 +385,8 @@ export default function App() {
               </Loupe>
               {!result && imgReady && (
                 <div className="absolute top-0 left-0 right-0 h-1.5 bg-black/50">
-                  <div className={`h-full transition-[width] duration-100 ease-linear ${lowTime ? 'bg-rose-500' : 'bg-white'}`}
-                    style={{ width: `${(timeLeft / roundTime) * 100}%` }} />
+                  <div className={`h-full w-full origin-left transition-transform duration-100 ease-linear ${lowTime ? 'bg-rose-500' : 'bg-white'}`}
+                    style={{ transform: `scaleX(${timeLeft / roundTime})` }} />
                 </div>
               )}
               {!imgReady && (
@@ -396,15 +403,16 @@ export default function App() {
               )}
             </div>
             )}
+            </div>
 
             {/* Action area */}
             {!result ? (
-              <div className="space-y-3">
+              <div className="space-y-2 shrink-0 min-h-[124px]">
                 <div className="flex items-center justify-center gap-2 font-mono">
                   <span className="text-[11px] text-neutral-500 mr-1">{t.betLabel}</span>
                   {BETS.map((b, i) => (
                     <button key={b} type="button" disabled={b > game.coins} onClick={() => setBet(b)}
-                      className={`px-4 py-2 rounded-lg border text-sm font-bold transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed ${activeBet === b
+                      className={`px-4 min-h-[44px] min-w-[56px] rounded-lg border text-sm font-bold transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed ${activeBet === b
                         ? 'bg-white text-black border-white' : 'border-[#262626] bg-neutral-950 hover:border-neutral-500'}`}>
                       {b}<span className="hidden sm:inline text-[10px] opacity-50 ml-1">{i + 1}</span>
                     </button>
@@ -413,11 +421,11 @@ export default function App() {
                 {!current.duel && (
                 <div className="grid grid-cols-2 gap-3">
                   <button type="button" disabled={!imgReady} onClick={() => answer(false)}
-                    className="py-4 rounded-xl border border-emerald-500/40 bg-neutral-950 hover:bg-emerald-400 hover:text-black font-mono text-sm font-bold transition-colors disabled:opacity-40 cursor-pointer">
+                    className="min-h-[56px] rounded-xl border border-emerald-500/40 bg-neutral-950 hover:bg-emerald-400 hover:text-black font-mono text-sm font-bold transition-colors disabled:opacity-40 cursor-pointer">
                     📷 {t.real}
                   </button>
                   <button type="button" disabled={!imgReady} onClick={() => answer(true)}
-                    className="py-4 rounded-xl border border-rose-500/40 bg-neutral-950 hover:bg-rose-400 hover:text-black font-mono text-sm font-bold transition-colors disabled:opacity-40 cursor-pointer">
+                    className="min-h-[56px] rounded-xl border border-rose-500/40 bg-neutral-950 hover:bg-rose-400 hover:text-black font-mono text-sm font-bold transition-colors disabled:opacity-40 cursor-pointer">
                     🤖 {t.ai}
                   </button>
                 </div>
@@ -425,13 +433,8 @@ export default function App() {
                 <p className="hidden sm:block text-center font-mono text-[11px] text-neutral-600">{t.shortcutsHint}</p>
               </div>
             ) : (
-              <div className="space-y-3" role="status" aria-live="polite">
-                {result.rank && (
-                  <div className={`rounded-lg border px-3 py-2 text-center font-mono text-sm font-bold ${result.rank === 'up' ? 'border-amber-400/60 bg-amber-400/10 text-amber-200' : 'border-rose-500/50 bg-rose-500/10 text-rose-300'}`}>
-                    {result.rank === 'up' ? t.rankUp(result.rankTitle) : t.rankDown(result.rankTitle)}
-                  </div>
-                )}
-                <div className={`rounded-xl border p-4 bg-neutral-950 flex items-center justify-between font-mono ${result.correct ? 'border-emerald-500/50' : 'border-rose-500/50'}`}>
+              <div className="space-y-2 shrink-0 min-h-[124px]" role="status" aria-live="polite">
+                <div className={`rounded-xl border px-4 py-2 bg-neutral-950 flex items-center justify-between gap-2 font-mono ${result.correct ? 'border-emerald-500/50' : 'border-rose-500/50'}`}>
                   <div>
                     <div className={`text-sm font-bold ${result.correct ? 'text-emerald-400' : 'text-rose-400'}`}>
                       {result.timeout ? t.verdictTimeout : result.correct ? t.verdictRight : t.verdictWrong}
@@ -450,7 +453,7 @@ export default function App() {
                   </div>
                 </div>
                 <button type="button" onClick={handleNext}
-                  className="w-full py-4 rounded-xl bg-white text-black hover:bg-neutral-200 font-mono text-sm font-bold transition-colors cursor-pointer">
+                  className="w-full min-h-[56px] rounded-xl bg-white text-black hover:bg-neutral-200 font-mono text-sm font-bold transition-colors cursor-pointer">
                   {game.status === 'playing' ? t.nextBtn : t.continueBtn}
                 </button>
               </div>
@@ -458,7 +461,7 @@ export default function App() {
           </div>
         ) : null}
         {meta && (
-          <footer className="w-full pt-2 text-center font-mono text-[10px] leading-relaxed text-neutral-600">
+          <footer className="w-full shrink-0 truncate text-center font-mono text-[10px] leading-4 text-neutral-600">
             Photos: <a className="underline" href={meta.source_url} target="_blank" rel="noreferrer">{meta.source}</a> ·{' '}
             <a className="underline" href={meta.license_url} target="_blank" rel="noreferrer">{meta.license}</a> · non-commercial use
           </footer>

@@ -1,4 +1,5 @@
-import { lazy, Suspense, useEffect, useState, Component, memo } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState, Component, memo } from 'react';
+import { usePageVisible } from '../utils/useVisible';
 
 const Robot3D = lazy(() => import('./Robot3D'));
 const ShaderBG = lazy(() => import('./ShaderBG'));
@@ -29,14 +30,31 @@ export function useDeferred3D(ready) {
     const id = setTimeout(() => setOn(canUse3D()), 1200);
     return () => clearTimeout(id);
   }, [ready]);
-  return on;
+  // Poor frame rate for ~2s while 3D is on -> drop to 2D for the rest of the session.
+  const poor = useRef(false);
+  useEffect(() => {
+    if (!on || typeof requestAnimationFrame === 'undefined') return undefined;
+    let raf; let last = 0; let slowMs = 0; let start = 0; let dead = false;
+    const tick = (now) => {
+      if (dead) return;
+      if (!start) start = now;
+      if (document.hidden) { last = 0; start = now; slowMs = 0; }
+      else if (last) { const dt = now - last; if (dt > 50 && dt < 1000) slowMs += dt; }
+      last = now;
+      if (slowMs > 2000) { poor.current = true; setOn(false); return; }
+      if (now - start < 6000) raf = requestAnimationFrame(tick); // monitor the first ~6s only
+    };
+    raf = requestAnimationFrame(tick);
+    return () => { dead = true; cancelAnimationFrame(raf); };
+  }, [on]);
+  return on && !poor.current;
 }
 
 export const RobotSlot = memo(function RobotSlot({ mood, streak, fallback, onReady, onError }) {
   return (
     <Boundary fallback={fallback} onError={onError}>
       <Suspense fallback={fallback}>
-        <div className="w-20 h-20 shrink-0"><Robot3D mood={mood} streak={streak} onReady={onReady} onError={onError} /></div>
+        <div className="w-full h-full"><Robot3D mood={mood} streak={streak} onReady={onReady} onError={onError} /></div>
       </Suspense>
     </Boundary>
   );

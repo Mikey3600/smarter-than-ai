@@ -69,7 +69,7 @@ export default function DailyChallenge({ t, images, muted, onClose }) {
             <div className={`relative aspect-square rounded-xl border overflow-hidden ${flash === null ? 'border-[#262626]' : flash ? 'border-emerald-500' : 'border-rose-500'}`}>
               <img key={set[i].id} src={set[i].src.replace(/^\.\//, '/')} alt="" draggable={false} onLoad={() => setReady(true)}
                 className={`absolute inset-0 w-full h-full object-cover select-none transition-opacity ${ready ? 'opacity-100' : 'opacity-0'}`} />
-              {ready && flash === null && <div className="absolute top-0 left-0 h-1.5 bg-white" style={{ width: `${(left / SECS) * 100}%` }} />}
+              {ready && flash === null && <div className="absolute top-0 left-0 h-1.5 w-full origin-left bg-white" style={{ transform: `scaleX(${left / SECS})` }} />}
               {flash !== null && <span className="absolute bottom-3 left-3 text-xs font-bold px-2.5 py-1 rounded bg-black/70 border border-white/30">{set[i].is_ai ? t.wasAI : t.wasReal}</span>}
             </div>
             <div className="grid grid-cols-2 gap-3">

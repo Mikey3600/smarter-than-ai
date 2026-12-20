@@ -1,5 +1,5 @@
 # PROGRESS (updated every step)
-Base: main @ 6f672b5 | Active branch: phase1-delivery
+Base: main @ 6f672b5 | Active branch: phase2-ui (stacked on phase1-delivery)
 ## Environment: shell=yes build=yes tests=yes (vitest) push=yes (gh api for PRs; GraphQL blocked) | headless Chrome+playwright available
 ## Baseline: 4 test files, 28 tests pass; build OK (main chunk ~89 KB gzip)
 ## Findings (short)
@@ -23,3 +23,14 @@ Base: main @ 6f672b5 | Active branch: phase1-delivery
 ## Untested / needs me
 - Real-device checks; Vercel preview behaviour.
 ## IDEAS (not built)
+
+## Phase 2 (branch phase2-ui)
+- [x] P2.1 100dvh flex column, safe-area insets, image area flex-1 min-h-[160px] via container query (square = min(cqw,cqh)), compact TopBar, chips one scrollable row, max-w 540. Headless Chrome 360x640/390x844/768x1024/1366x768/1920x1080: no h-scroll, REAL/AI buttons on screen (img 158/354/480/224/506 px). Hinglish + Hindi checked at 360.
+- [x] P2.2 banners (boss, rank up/down, daily toast) are overlays; action area has fixed min-h 124px; mascot bubble fixed h-16 (line-clamp-3). CLS not measured (UNTESTED).
+- [x] P2.3 timer/level/daily bars use transform scaleX; combo glow via opacity on ::after; loops paused when tab hidden (html[data-hidden]); 3D canvases frameloop 'never' when hidden; DPR already capped (<=1.25); new rAF fps guard drops 3D to 2D after ~2s of slow frames (UNTESTED on a real slow phone).
+- [x] P2.4 already in main (artReady flag, 2D fallback, context-loss handling); slot now fills a fixed w-20 h-20 box.
+- [x] P2.5 timer was already deadline-based (Date.now); verified, unchanged.
+- [x] P2.6 44px targets (chips, bet, header), touch-action manipulation, user-select none on game root, overscroll none.
+- [x] P2.7 truncate/break-words/min-w-0 added; Hindi checked at 360.
+- [x] P2.8 28 tests pass, build ok. Modals (Daily/Stats/Scoreboard/Onboarding) at small width: NOT screenshotted (UNTESTED).
+- Note: image is only ~158px on a 360x640 phone (bigger on taller phones); trade-off of fitting everything without scroll.

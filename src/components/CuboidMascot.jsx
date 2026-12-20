@@ -78,7 +78,7 @@ export default function CuboidMascot({ mood = 'idle', line = '', compact = false
     <div className={compact ? 'flex items-center gap-2 select-none w-full' : 'flex flex-col items-center gap-3 select-none'}>
       <div className={`relative ${compact || hasArt ? 'w-20 h-20 shrink-0' : ''}`}>
         {(!hasArt || !artReady) && (
-          <div className={hasArt ? 'absolute inset-0 flex items-center justify-center' : compact ? 'w-20 h-20 shrink-0 flex items-center justify-center' : ''}>
+          <div className={hasArt ? 'absolute inset-0 flex items-center justify-center' : compact ? 'w-full h-full flex items-center justify-center' : ''}>
             <div className={compact || hasArt ? 'scale-[0.8]' : ''}>
               <MascotFace face={face} anim={anim} onPoke={handlePoke} />
             </div>
@@ -88,8 +88,8 @@ export default function CuboidMascot({ mood = 'idle', line = '', compact = false
       </div>
 
       {line && (
-        <div className={`px-3 py-2 rounded-lg bg-neutral-950 border border-[#262626] ${compact ? 'flex-1 text-left' : 'max-w-xl px-4 text-center'}`}>
-          <p className={`${compact ? 'text-xs' : 'text-sm'} text-neutral-200 font-medium leading-snug`}>"{line}"</p>
+        <div className={`px-3 py-2 rounded-lg bg-neutral-950 border border-[#262626] ${compact ? 'flex-1 min-w-0 h-16 flex items-center overflow-hidden text-left' : 'max-w-xl px-4 text-center'}`}>
+          <p className={`${compact ? 'text-xs line-clamp-3 break-words' : 'text-sm'} text-neutral-200 font-medium leading-snug`}>"{line}"</p>
         </div>
       )}
     </div>
