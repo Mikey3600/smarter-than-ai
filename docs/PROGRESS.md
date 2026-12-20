@@ -14,12 +14,12 @@ Base: main @ 6f672b5 | Active branch: phase1-delivery
 - Analytics: track('round', {id, correct, bet, mode, level}) in App.answer.
 ## Checklist
 - [x] P0 orientation
-- [ ] P1.1 vercel.json headers
-- [ ] P1.2/P1.3 SKIPPED (no service worker on main by design)
-- [ ] P1.4 dataset version field + no-cache fetch
-- [ ] P1.5 preload 2 / retry once / slow hint
-- [ ] P1.6 icons + manifest link
-- [ ] P1.7 verify
+- [x] P1.1 vercel.json headers
+- [x] P1.2/P1.3 SKIPPED by design (no service worker on main; main.jsx unregisters old ones)
+- [x] P1.4 dataset `version`: 1 added, fetch uses cache:'no-cache' (loader does not branch on version: always fresh)
+- [x] P1.5 preload 2 / retry once (?r=1) then skip / slow hint after 4s (i18n slowNet x3). Duel images: skip on error, no retry. 46 legacy images >150 KB (unused, report only)
+- [x] P1.6 favicon.svg, icon-192/512.png (generated 'R/AI' mark), manifest.webmanifest + links. Only remaining 404 locally is /_vercel/insights/script.js (exists on Vercel)
+- [x] P1.7 verify: 28 tests pass, build ok, headless Chrome: no page errors
 ## Untested / needs me
 - Real-device checks; Vercel preview behaviour.
 ## IDEAS (not built)

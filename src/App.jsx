@@ -60,7 +60,9 @@ export default function App() {
   const loaded = useRef(0);
   const on3D = useDeferred3D(Array.isArray(images) && !!current);
   const deckRef = useRef(null);
-  const nextRef = useRef(null);
+  const nextRef = useRef([]); // look-ahead queue: the next 2 images are preloaded
+  const [retry, setRetry] = useState(0);
+  const [slow, setSlow] = useState(false);
   const answerRef = useRef(null);
 
   useEffect(() => saveGame(game), [game]);
@@ -68,15 +70,15 @@ export default function App() {
   // load dataset once
   useEffect(() => {
     let dead = false;
-    fetch('/dataset.json')
+    fetch('/dataset.json', { cache: 'no-cache' })
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((d) => {
         if (dead) return;
         const list = (d.images || []).map((x) => ({ ...x, src: srcOf(x.src) }));
         if (!list.length) return setImages('missing');
         deckRef.current = makeTieredDeck(list);
-        nextRef.current = deckRef.current();
-        preload(nextRef.current.src);
+        nextRef.current = [deckRef.current(), deckRef.current()];
+        nextRef.current.forEach((x) => preload(x.src));
         const pairs = buildPairs(list);
         if (pairs.length >= 5) { pairDeckRef.current = makeDeck(pairs); setHasPairs(true); }
         setMeta({ source: d.source, source_url: d.source_url, license: d.source_license, license_url: d.source_license_url });
@@ -100,11 +102,12 @@ export default function App() {
       img = { id: `d${p.id}`, duel: order, src: order[0].src, is_ai: false };
       order.forEach((o) => preload(o.src));
     } else {
-      img = nextRef.current || deckRef.current(game.level);
-      nextRef.current = deckRef.current(game.level);
-      preload(nextRef.current.src);
+      img = nextRef.current.shift() || deckRef.current(game.level);
+      nextRef.current.push(deckRef.current(game.level));
+      nextRef.current.forEach((x) => preload(x.src));
     }
     loaded.current = 0;
+    setRetry(0);
     setCurrent(img);
     setImgReady(false);
     setResult(null);
@@ -177,6 +180,14 @@ export default function App() {
     const id = setTimeout(() => handleNext(), result.correct ? 1500 : 2200);
     return () => clearTimeout(id);
   }, [result, game.status, showScoreboard, showRules, handleNext]);
+
+  // after 4s without the image, show a small non-blocking hint
+  useEffect(() => {
+    setSlow(false);
+    if (!current || imgReady) return undefined;
+    const id = setTimeout(() => setSlow(true), 4000);
+    return () => clearTimeout(id);
+  }, [current, imgReady]);
 
   const roundTime = boss ? bossTime(game.level) : timeFor(game.level);
 
@@ -357,11 +368,11 @@ export default function App() {
               <Loupe src={current.src} disabled={!imgReady || !!result}>
               <img
                 key={current.id}
-                src={current.src}
+                src={retry ? `${current.src}?r=${retry}` : current.src}
                 alt=""
                 draggable={false}
                 onLoad={() => { errCount.current = 0; setImgReady(true); }}
-                onError={() => { if (++errCount.current > 5) setImages('missing'); else advance(); }}
+                onError={() => { if (retry < 1) setRetry(1); else if (++errCount.current > 5) setImages('missing'); else advance(); }}
                 className={`absolute inset-0 w-full h-full object-cover select-none transition-opacity duration-200 ${imgReady ? 'opacity-100' : 'opacity-0'}`}
               />
               </Loupe>
@@ -372,7 +383,10 @@ export default function App() {
                 </div>
               )}
               {!imgReady && (
-                <div className="absolute inset-0 flex items-center justify-center font-mono text-xs text-neutral-500">{t.loading}</div>
+                <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 px-4 text-center font-mono text-xs text-neutral-500">
+                  <span>{t.loading}</span>
+                  {slow && <span className="text-amber-300/80">{t.slowNet}</span>}
+                </div>
               )}
               {result && (
                 <span className={`card-flip absolute bottom-3 left-3 font-mono text-xs font-bold px-2.5 py-1 rounded border backdrop-blur ${current.is_ai
