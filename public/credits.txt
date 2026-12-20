@@ -1,6 +1,32 @@
 Base set: naatee/genimage-subset-9 (CC-BY-NC-SA-4.0) https://huggingface.co/datasets/naatee/genimage-subset-9
-Licence: https://creativecommons.org/licenses/by-nc-sa/4.0/ (non-commercial use only)
 
 Added real photos
 
-(none yet)
+children playground autumn: Corey Coyle - CC BY 3.0 - https://commons.wikimedia.org/wiki/File:Children%27s_Zoo_Playground_-_panoramio.jpg
+hiker mountain trail: Bureau of Land Management Alaska - CC BY 2.0 - https://commons.wikimedia.org/wiki/File:Hiker_and_dog_on_the_Pinnell_Mountain_National_Recreation_Trail_(29060578893).jpg
+fruit market stall: John Frederick Tayler - CC0 - https://commons.wikimedia.org/wiki/File:John_Frederick_Tayler_-_A_Fruit_Stall_in_a_Market_-_B1975.4.952_-_Yale_Center_for_British_Art.jpg
+dog running park: Gabriel Pollard - CC BY 2.0 - https://commons.wikimedia.org/wiki/File:African_wild_dog_(7660880326).jpg
+family beach sunset: Vyacheslav Argenberg - CC BY 4.0 - https://commons.wikimedia.org/wiki/File:Andaman_Islands,_Neil,_Indian_family_on_the_coast_during_sunset.jpg
+person reading library: Beireke1 - CC0 - https://commons.wikimedia.org/wiki/File:20191128_National_Library_Portugal_Reading_Room.jpg
+street musician guitar: Wilfredo Rodríguez (Wilfredor) - CC0 - https://commons.wikimedia.org/wiki/File:Singer_street_music_in_Olinda.jpg
+farmer field morning mist: Rennett Stowe from USA - CC BY 2.0 - https://commons.wikimedia.org/wiki/File:Irrigation_Pipe_(3281657703).jpg
+plate of fried rice: Ken Marshall - CC BY 2.0 - https://commons.wikimedia.org/wiki/File:Close-up_of_fried_rice_on_plate_at_a_restaurant_somewhere_in_Wulai.jpg
+bowl of cereal with milk: Jorge Barrios - Public domain - https://commons.wikimedia.org/wiki/File:Cereal.jpg
+fruit salad in a bowl: Renee Comet (Photographer) - Public domain - https://commons.wikimedia.org/wiki/File:Fruit_salad_(1).jpg
+street vendor cart with umbrellas: Radio Okapi - CC BY 2.0 - https://commons.wikimedia.org/wiki/File:2010_boulevard_du_30_juin_Kinshasa_4429661264.jpg
+graffiti wall in an alley: Fons Heijnsbroek from Amsterdam, Netherlands - CC0 - https://commons.wikimedia.org/wiki/File:2015.04_-_Amsterdam_photo_of_wall-streetart_-_A_reflecting_graffiti-tag_in_the_center_of_the_city_-_geotagged_free_urban_picture,_in_public_domain_Commons_CCO;_city_photography_by_Fons_Heijnsbroek,_The_Netherlands_(17097753087).jpg
+footpath with fallen leaves: Trougnouf (Benoit Brummer) - CC BY 4.0 - https://commons.wikimedia.org/wiki/File:Snowy_trees_on_the_GR-16_between_Membre_and_Vresse-sur-Semois_(DSCF4800).jpg
+empty classroom with benches: Jim Gordon - CC BY 2.0 - https://commons.wikimedia.org/wiki/File:Najaf_Industrial_Secondary_School,_Najaf,_central_Iraq_04.jpg
+staircase in an old building: Tokumeigakarinoaoshima - CC0 - https://commons.wikimedia.org/wiki/File:Spiral_staircase_in_Toyosato_Elementary_School_Old_Library.JPG
+pigeons on a rooftop: StockyPics - CC0 - https://commons.wikimedia.org/wiki/File:Pigeon_on_a_roof_(24068035560).jpg
+horse in a field: Stanislas Lépine - Public domain - https://commons.wikimedia.org/wiki/File:A_Plow_Horse_in_a_Field_G-002537-20120801.jpg
+squirrel on a tree trunk: Peter Trimming from Croydon, England - CC BY 2.0 - https://commons.wikimedia.org/wiki/File:On_a_Large_Tree_Trunk_(9933183726).jpg
+fish in a small aquarium: User Aleš Tošovský - Public domain - https://commons.wikimedia.org/wiki/File:Amaterske_akvarium.jpg
+hens in a coop: Boston Public Library - CC BY 2.0 - https://commons.wikimedia.org/wiki/File:To_make_hens_lay_use_Sheridan%27s_Condition_Powder._No_eggs%3F_Confound_the_hens!_Ah%3F_The_Sheridan%27s_powder_did_it!_(front)_-_8960906963.jpg
+snowy pine trees: Sharon Mollerus - CC BY 2.0 - https://commons.wikimedia.org/wiki/File:Snowy_Pine_Needles_(24274242372).jpg
+banyan tree roots: lienyuan lee - CC BY 3.0 - https://commons.wikimedia.org/wiki/File:Aerial_Roots_of_Banyan_Tree_%E6%A6%95%E9%AC%9A_-_panoramio.jpg
+bicycle leaning on a wall: Myles Tan mylestan - CC0 - https://commons.wikimedia.org/wiki/File:Bicycles_against_wall_in_23_Foster_St_car_park_(Unsplash).jpg
+headphones on a desk: Oliur Rahman ultralinx - CC0 - https://commons.wikimedia.org/wiki/File:Black_and_white_computer_desk_(Unsplash).jpg
+umbrella by a doorway: shankar s. from Dubai, united arab emirates - CC BY 2.0 - https://commons.wikimedia.org/wiki/File:We_drove_throughthat_tiny_doorway!_(34846812434).jpg
+old typewriter: CIPHR Connect - CC BY 2.0 - https://commons.wikimedia.org/wiki/File:Letter_of_Resignation_in_Old_Typewriter.jpg
+truck on a highway shoulder: Andrew Heneen - CC BY 4.0 - https://commons.wikimedia.org/wiki/File:Emergency_shoulder_use_Interstate_4_before_Hurricane_Irma_1.jpg
