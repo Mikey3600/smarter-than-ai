@@ -3,7 +3,7 @@ import { track } from '@vercel/analytics';
 import { T } from './data/i18n';
 import {
   BETS, MAX_LEVEL, ROUND_SECONDS, newState, resolveRound, titleIndex, levelsToNextTitle,
-  accuracy, makeDeck, makeTieredDeck, loadGame, saveGame, loadRuns, addRun, timeFor, applyDaily,
+  accuracy, makeClassicDeck, duelSequence, seenStore, seenMessageShown, markSeenMessage, loadGame, saveGame, loadRuns, addRun, timeFor, applyDaily,
   isBossLevel, BOSS, DUEL, bossTime, buildPairs,
 } from './utils/gameLogic';
 import TopBar from './components/TopBar';
@@ -35,6 +35,7 @@ export default function App() {
   const [meta, setMeta] = useState(null);
   const errCount = useRef(0);
   const lastTick = useRef(99);
+  const shownAt = useRef(Date.now());
   const [game, setGame] = useState(() => loadGame());
   const [runs, setRuns] = useState(() => loadRuns());
   const started = true; // instant play: no setup screen between the visitor and the first round
@@ -78,11 +79,22 @@ export default function App() {
         if (dead) return;
         const list = (d.images || []).map((x) => ({ ...x, src: srcOf(x.src) }));
         if (!list.length) return setImages('missing');
-        deckRef.current = makeTieredDeck(list);
-        nextRef.current = [deckRef.current(), deckRef.current()];
+        const live = list.filter((x) => !x.rejected);
+        deckRef.current = makeClassicDeck(live, {
+          seen: seenStore,
+          onExhausted: () => {
+            if (seenMessageShown()) return;
+            markSeenMessage();
+            setToast(T[lsGet(LANG_KEY, 'hinglish')]?.seenAll || T.hinglish.seenAll); setTimeout(() => setToast(''), 5000);
+          },
+        });
+        const first = deckRef.current(1); nextRef.current = [first, deckRef.current(1, [first])];
         nextRef.current.forEach((x) => preload(x.src));
-        const pairs = buildPairs(list);
-        if (pairs.length >= 5) { pairDeckRef.current = makeDeck(pairs); setHasPairs(true); }
+        const pairs = buildPairs(live);
+        if (pairs.length >= 5) {
+          const seed = new URLSearchParams(window.location.search).get('duel') || Math.random().toString(36).slice(2);
+          pairDeckRef.current = duelSequence(pairs, seed); setHasPairs(true);
+        }
         setMeta({ source: d.source, source_url: d.source_url, license: d.source_license, license_url: d.source_license_url });
         setImages(list);
       })
@@ -99,13 +111,13 @@ export default function App() {
     if (!deckRef.current) return;
     let img;
     if (mode === 'duel' && pairDeckRef.current) {
-      const p = pairDeckRef.current();
-      const order = Math.random() < 0.5 ? [p.real, p.ai] : [p.ai, p.real];
+      const { pair: p, order } = pairDeckRef.current();
       img = { id: `d${p.id}`, duel: order, src: order[0].src, is_ai: false };
       order.forEach((o) => preload(o.src));
     } else {
       img = nextRef.current.shift() || deckRef.current(game.level);
-      nextRef.current.push(deckRef.current(game.level));
+      seenStore.add(img.id); // history is per device, Classic only (Duel/Daily ignore it)
+      nextRef.current.push(deckRef.current(game.level, [img, ...nextRef.current]));
       nextRef.current.forEach((x) => preload(x.src));
     }
     loaded.current = 0;
@@ -146,7 +158,7 @@ export default function App() {
     const res = resolveRound(game, activeBet, guessIsAI, actualOverride ?? current.is_ai, opts);
     setResult(res);
     setGame(res.state);
-    try { track('round', { id: String(current.id), correct: res.correct ? 1 : 0, bet: activeBet, mode: current.duel ? 'duel' : boss ? 'boss' : 'classic', level: game.level }); } catch { /* analytics optional */ }
+    try { track('round', { id: String(current.id), imageId: String(current.id), guess: guessIsAI === null ? 'timeout' : (current.duel ? 'pick' : guessIsAI ? 'ai' : 'real'), correct: res.correct ? 1 : 0, bet: activeBet, timeMs: Math.round(Date.now() - shownAt.current), mode: current.duel ? 'duel' : boss ? 'boss' : 'classic', level: game.level }); } catch { /* analytics optional */ }
     if (res.state.status !== 'playing') setRuns((r) => addRun(r, res.state));
     const was = titleIndex(game.level); const now = titleIndex(res.state.level);
     res.rank = now > was ? 'up' : now < was ? 'down' : null;
@@ -183,6 +195,7 @@ export default function App() {
     return () => clearTimeout(id);
   }, [result, game.status, showScoreboard, showRules, handleNext]);
 
+  useEffect(() => { if (imgReady) shownAt.current = Date.now(); }, [imgReady]);
   // after 4s without the image, show a small non-blocking hint
   useEffect(() => {
     setSlow(false);

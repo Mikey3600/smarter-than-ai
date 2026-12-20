@@ -1,5 +1,5 @@
 # PROGRESS (updated every step)
-Base: main @ 6f672b5 | Active branch: phase2-ui (stacked on phase1-delivery)
+Base: main @ 6f672b5 | Active branch: phase3-images (stacked on phase2-ui)
 ## Environment: shell=yes build=yes tests=yes (vitest) push=yes (gh api for PRs; GraphQL blocked) | headless Chrome+playwright available
 ## Baseline: 4 test files, 28 tests pass; build OK (main chunk ~89 KB gzip)
 ## Findings (short)
@@ -34,3 +34,11 @@ Base: main @ 6f672b5 | Active branch: phase2-ui (stacked on phase1-delivery)
 - [x] P2.7 truncate/break-words/min-w-0 added; Hindi checked at 360.
 - [x] P2.8 28 tests pass, build ok. Modals (Daily/Stats/Scoreboard/Onboarding) at small width: NOT screenshotted (UNTESTED).
 - Note: image is only ~158px on a 360x640 phone (bigger on taller phones); trade-off of fitting everything without scroll.
+
+## Phase 3 (branch phase3-images)
+P3.A mode selection (before): Classic = makeTieredDeck (random shuffle, tiers only if tagged); Duel = buildPairs(context_id)+makeDeck, Math.random sides; Daily = dailySet(date seed only).
+P3.A (after): Classic = makeClassicDeck (difficulty weights by level, seen-id history in localStorage `real_or_ai_seen_v1`, one-time message key `real_or_ai_seen_msg_v1`, skips `rejected`); Duel = duelSequence(pairs, seed) (seed = ?duel=SEED or random; ignores seen history); Daily = dailySet with 3/4/3 difficulty mix when tagged, skips rejected, and images with `added_on >= today` are excluded so mid-day additions never change today's set.
+- DEVIATION: Daily lock uses per-image `added_on` (deterministic for everyone) instead of seeding with the dataset version (a version bump would change today's set on every deploy).
+- Duel has no 2-player feature in code; "shared seed" = deterministic sequence for a given seed (URL ?duel=SEED). No UI added.
+- [x] P3.A + P3.C game side (tests: 33 pass), analytics event now has imageId, guess, correct, bet, timeMs, level (+ id, mode).
+- [x] i18n seenAll x3

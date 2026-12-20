@@ -90,11 +90,30 @@ export function mulberry32(a) {
   return () => { a |= 0; a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 }
 export const dayKeyOf = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const hashStr = (str) => { let h = 2166136261; for (const c of String(str)) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+const seededShuffle = (arr, r) => { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+// Daily: same list for everyone on a date. Images tagged `added_on` (YYYY-MM-DD) only enter from the NEXT day, so adding
+// images mid-day never changes today's set. Rejected images are skipped. With difficulty tags: ~3 easy, 4 medium, 3 hard.
 export function dailySet(images, day = dayKeyOf(), n = 10) {
-  let h = 2166136261; for (const c of day) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
-  const r = mulberry32(h); const a = images.slice();
-  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-  return a.slice(0, n);
+  const pool = images.filter((i) => !i.rejected && !(i.added_on && i.added_on >= day));
+  const r = mulberry32(hashStr(day));
+  if (!pool.some((i) => i.difficulty)) return seededShuffle(pool, r).slice(0, n);
+  const tiers = { 1: [], 2: [], 3: [] };
+  for (const i of pool) tiers[i.difficulty || 2].push(i);
+  const want = { 1: Math.round(n * 0.3), 2: n - 2 * Math.round(n * 0.3), 3: Math.round(n * 0.3) };
+  const pick = []; const used = new Set();
+  for (const k of [1, 2, 3]) for (const i of seededShuffle(tiers[k], r).slice(0, want[k])) { pick.push(i); used.add(i); }
+  if (pick.length < n) for (const i of seededShuffle(pool.filter((x) => !used.has(x)), r)) { if (pick.length >= n) break; pick.push(i); }
+  return seededShuffle(pick, r).slice(0, n);
+}
+// Duel: a seed (shared via ?duel=SEED, otherwise random) fixes both the pair order and which side the real photo is on.
+export function duelSequence(pairs, seed) {
+  const r = mulberry32(hashStr(seed)); let queue = []; let cycle = 0;
+  return () => {
+    if (!queue.length) { queue = seededShuffle(pairs, mulberry32(hashStr(`${seed}#${cycle++}`))); }
+    const p = queue.shift();
+    return { pair: p, order: r() < 0.5 ? [p.real, p.ai] : [p.ai, p.real] };
+  };
 }
 // Pair real+AI images of the same scene (context_id) for Duel mode.
 export function buildPairs(images) {
@@ -117,6 +136,42 @@ export function makeTieredDeck(images, rng = Math.random) {
   const all = makeDeck(images, rng);
   return (level = 1) => (made[tierFor(level)] || all)();
 }
+
+// Classic deck: difficulty weighted by level (easy early, hard late), never repeats an image across sessions until all
+// are seen (then calls onExhausted once and starts over). `seen` store: { get(): string[], add(id), reset() }.
+export const tierWeights = (level) => {
+  const t = Math.min(1, Math.max(0, (level - 1) / 99));
+  return { 1: 1 - t + 0.05, 2: 1 - Math.abs(2 * t - 1) + 0.25, 3: t + 0.05 };
+};
+export function makeClassicDeck(images, { rng = Math.random, seen, onExhausted } = {}) {
+  const all = images.filter((i) => !i.rejected);
+  let last = null;
+  return (level = 1, exclude = []) => {
+    const seenSet = new Set(seen ? seen.get() : []);
+    const ex = new Set(exclude.map((x) => x.id ?? x));
+    let pool = all.filter((i) => !seenSet.has(String(i.id)) && !ex.has(i.id));
+    if (!pool.length) { seen?.reset(); onExhausted?.(); pool = all.filter((i) => !ex.has(i.id)); }
+    if (pool.length > 1 && last) pool = pool.filter((i) => i.id !== last.id);
+    if (pool.some((i) => i.difficulty)) {
+      const w = tierWeights(level); const by = { 1: [], 2: [], 3: [] };
+      for (const i of pool) by[i.difficulty || 2].push(i);
+      const ks = [1, 2, 3].filter((k) => by[k].length); const tot = ks.reduce((a, k) => a + w[k], 0);
+      let x = rng() * tot; let k = ks[0]; for (const c of ks) { x -= w[c]; if (x <= 0) { k = c; break; } }
+      pool = by[k];
+    }
+    last = pool[Math.floor(rng() * pool.length)];
+    return last;
+  };
+}
+const SEEN_KEY = 'real_or_ai_seen_v1';
+const SEEN_MSG_KEY = 'real_or_ai_seen_msg_v1';
+export const seenStore = {
+  get: () => { const a = safeGet(SEEN_KEY); return Array.isArray(a) ? a : []; },
+  add: (id) => { const a = seenStore.get(); const k = String(id); if (!a.includes(k)) { a.push(k); safeSet(SEEN_KEY, a); } },
+  reset: () => safeSet(SEEN_KEY, []),
+};
+export const seenMessageShown = () => safeGet(SEEN_MSG_KEY) === true;
+export const markSeenMessage = () => safeSet(SEEN_MSG_KEY, true);
 
 export const DAILY_BONUS = 10;
 const dayKey = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
