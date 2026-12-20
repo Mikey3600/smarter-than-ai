@@ -3,12 +3,15 @@
 <h3>Review pairs — can YOU tell? Click "reject" for pairs where the AI one is obvious. Then "Copy rejected" → data/rejected.json</h3>
 <button id=c>Copy rejected</button><div id=o></div>
 <script>
+// Contact sheet of real/AI pairs (grouped by context_id from dataset.json). Rejected context ids -> data/rejected.json,
+// then run: python3 scripts/auto_pipeline.py --apply-rejected   (serve repo root, e.g. `npx serve .`, and open /scripts/review.html)
 const rej=new Set();
-fetch('../public/pairs.json').then(r=>r.json()).then(d=>{
+fetch('../public/dataset.json').then(r=>r.json()).then(d=>{
+ const by={};d.images.filter(i=>!i.rejected).forEach(i=>{(by[i.context_id]=by[i.context_id]||[]).push(i)});
  const sh=(a)=>a.sort(()=>Math.random()-.5);
- d.pairs.forEach(p=>{const el=document.createElement('div');el.className='p';
-  el.innerHTML=sh([p.real,p.ai]).map(x=>`<img src="../public/${x.src}" title="${x.is_ai?'AI':'REAL'}">`).join('')+`<br>${p.pair_id} <button>reject</button>`;
-  el.querySelector('button').onclick=()=>{rej.has(p.pair_id)?rej.delete(p.pair_id):rej.add(p.pair_id);el.classList.toggle('x')};
+ Object.entries(by).filter(([,v])=>v.length===2).forEach(([id,v])=>{const el=document.createElement('div');el.className='p';
+  el.innerHTML=sh(v.slice()).map(x=>`<img src="../public/${x.src.replace('./','')}" title="${x.is_ai?'AI':'REAL'} d${x.difficulty||'-'}">`).join('')+`<br>${id} <button>reject</button>`;
+  el.querySelector('button').onclick=()=>{rej.has(id)?rej.delete(id):rej.add(id);el.classList.toggle('x')};
   o.appendChild(el)});
  c.onclick=()=>navigator.clipboard.writeText(JSON.stringify([...rej],null,1));
 });

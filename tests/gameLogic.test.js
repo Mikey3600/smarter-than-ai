@@ -120,3 +120,44 @@ describe('difficulty tiers', () => {
     expect(plain(50)).toBeTruthy();
   });
 });
+
+import { makeClassicDeck, duelSequence, tierWeights } from '../src/utils/gameLogic';
+describe('phase 3 modes', () => {
+  const mk = (n, f = (i) => ({})) => Array.from({ length: n }, (_, i) => ({ id: i + 1, ...f(i) }));
+  it('daily: same for same date, locked against images added that day', () => {
+    const base = mk(40, (i) => ({ difficulty: (i % 3) + 1 }));
+    const a = dailySet(base, '2026-12-20').map((x) => x.id);
+    expect(a).toEqual(dailySet(base, '2026-12-20').map((x) => x.id));
+    const withNew = [...base, ...Array.from({ length: 20 }, (_, i) => ({ id: 100 + i, difficulty: 1, added_on: '2026-12-20' }))];
+    expect(dailySet(withNew, '2026-12-20').map((x) => x.id)).toEqual(a); // today's list unchanged
+    expect(dailySet(withNew, '2026-12-21').length).toBe(10); // new images are allowed from the next day
+  });
+  it('daily: 3 easy / 4 medium / 3 hard and skips rejected', () => {
+    const imgs = mk(60, (i) => ({ difficulty: (i % 3) + 1, rejected: i === 0 }));
+    const d = dailySet(imgs, '2026-12-20');
+    expect(d).toHaveLength(10); expect(d.some((x) => x.rejected)).toBe(false);
+    const c = [1, 2, 3].map((k) => d.filter((x) => x.difficulty === k).length);
+    expect(c).toEqual([3, 4, 3]);
+  });
+  it('duel: same seed -> same sequence and sides; different seed differs; ignores seen history', () => {
+    const pairs = mk(12, (i) => ({ real: { id: `r${i}` }, ai: { id: `a${i}` } }));
+    const run = (seed) => { const d = duelSequence(pairs, seed); return Array.from({ length: 15 }, () => { const x = d(); return `${x.pair.id}:${x.order[0].id}`; }); };
+    expect(run('abc')).toEqual(run('abc')); expect(run('abc')).not.toEqual(run('xyz'));
+    localStorage.setItem('real_or_ai_seen_v1', JSON.stringify(['1', '2', '3']));
+    expect(run('abc')).toEqual(run('abc'));
+  });
+  it('classic: no repeats until all seen, then exhausted callback once per cycle', () => {
+    localStorage.clear();
+    let ex = 0; const store = { get: () => JSON.parse(localStorage.getItem('s') || '[]'), add: (id) => localStorage.setItem('s', JSON.stringify([...store.get(), String(id)])), reset: () => localStorage.setItem('s', '[]') };
+    const deck = makeClassicDeck(mk(6), { seen: store, onExhausted: () => ex++ });
+    const got = []; for (let i = 0; i < 6; i++) { const x = deck(1); store.add(x.id); got.push(x.id); }
+    expect(new Set(got).size).toBe(6); expect(ex).toBe(0);
+    deck(1); expect(ex).toBe(1);
+  });
+  it('classic: low levels draw easier images than high levels; skips rejected', () => {
+    const imgs = mk(90, (i) => ({ difficulty: (i % 3) + 1, rejected: i === 5 }));
+    const avg = (lvl) => { const d = makeClassicDeck(imgs, { rng: mulberry32(lvl) }); let s = 0; for (let i = 0; i < 400; i++) { const x = d(lvl); expect(x.rejected).toBeFalsy(); s += x.difficulty; } return s / 400; };
+    expect(avg(2)).toBeLessThan(avg(95) - 0.5);
+    expect(tierWeights(1)[1]).toBeGreaterThan(tierWeights(1)[3]);
+  });
+});
