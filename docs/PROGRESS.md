@@ -49,8 +49,10 @@ P3.A (after): Classic = makeClassicDeck (difficulty weights by level, seen-id hi
 - [x] check_dataset.py: pair-level format/size parity, webp ok, >150KB warning, optional path arg.
 - [ ] Detector-based difficulty: NEEDS YOU (ask: download a detector < 500 MB? default: heuristic sharpness gap is used).
 - [ ] P3.D: no images generated/committed. public/ = ~18 MB now (100 legacy unused images ~16 MB could be removed). Ask before committing any generated images (limit ~60 MB).
-- [ ] P3.E fiction polish: not done (optional, budget).
+- [x] P3.E taunt lines: right/wrong/waiting extended + timeout/bigWin/bigLoss/streak added (keys the app already requested) in hinglish/english/hindi.
+- [x] Removed 100 unused legacy images (public/ 19 MB -> 2.3 MB). Still in git history.
 ## Untested / needs me (final)
+- Pollinations key: user asked me to add it, but creating one needs an account sign-up at enter.pollinations.ai which I cannot do; user must create it and put POLLINATIONS_API_KEY in .env.
 - Live pipeline run (needs .env: REAL_SOURCE, PEXELS_API_KEY, AI_PROVIDER + POLLINATIONS_API_KEY | GEMINI_API_KEY (paid) | FAL_KEY | HF_TOKEN); real-device checks; CLS; modals at small width; Vercel previews.
 ## IDEAS (not built)
 - Unsplash source; per-image credit UI; two-player Duel with shared seed UI; remove 100 unused legacy images; replace 256px legacy set once new pairs exist.

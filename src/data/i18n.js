@@ -94,6 +94,22 @@ export const T = {
     statAccuracy: 'Accuracy',
     shortcutsHint: '[1/2/3] bet  •  [R / ←] Real  •  [A / →] AI  •  [Enter] Agla',
     dialogue: {
+      streak: [
+        'Streak chal rahi hai… ab galti mat kar 👀',
+        'Haan haan, hot streak. Kitni der chalegi dekhte hain.',
+      ],
+      bigLoss: [
+        '10 coins ek jhatke me? Placement ke pehle hi package gaya 💀',
+        'Itna bada bet? Confidence dekhke hi hasi aa gayi.',
+      ],
+      bigWin: [
+        '10 ka bet aur sahi?! Ab toh tu gambler hi lagta hai 😏',
+        'Bada bet, bada jalwa. Mujhe bura lag raha hai.',
+      ],
+      timeout: [
+        'Time khatam. Itna sochne me toh Maggi ban jaati ⏱️',
+        'Soya kya? Timer chal raha tha!',
+      ],
       intro: [
         'Chal bhai, coins lagate hain. Dekhte hain kitna smart hai tu.',
         'Photo real hai ya AI? Paisa laga ke bol.',
@@ -102,16 +118,23 @@ export const T = {
         'Dhyan se dekh. Haath, text, background… kuch toh galat hoga.',
         'Bet laga aur bol. Timer chal raha hai ⏱️',
         'Soch mat zyada. Gut feeling bol.',
+        'Zoom kar, pakad le detail. Ya fir guess maar 😌',
       ],
       right: [
         'Arre, sahi pakda! Shabash.',
         'Wah, ek aur coin tumhare! Badiya.',
         'Hmm, aankhein tez hain teri.',
+        'Oho, lucky tha ya sach me pehchana? 🤨',
+        'Sahi hai. Ab itna bhaav mat kha.',
+        'Theek hai theek hai, nazar tez hai teri.',
       ],
       wrong: [
         'Koi baat nahi—AI ne ye round jeet liya. Agla try kar!',
         'Yeh round thoda tricky tha—agla round khelte hain!',
         'Galat jawab. Agli baar chhota bet try kar.',
+        'Bhai ye toh canteen ke samose jitna obvious tha 😭',
+        'Coins gaye. Hostel wali mess ki tarah, bina warning ke.',
+        'AI ne tujhe reel bana diya.',
       ],
     },
   },
@@ -203,6 +226,22 @@ export const T = {
     statAccuracy: 'Accuracy',
     shortcutsHint: '[1/2/3] bet  •  [R / ←] Real  •  [A / →] AI  •  [Enter] Next',
     dialogue: {
+      streak: [
+        'Streak\'s on… don\'t blow it now 👀',
+        'A hot streak. Let\'s see how long it lasts.',
+      ],
+      bigLoss: [
+        '10 coins in one go? Bold. Wrong, but bold 💀',
+        'That confidence was funnier than the loss.',
+      ],
+      bigWin: [
+        'Max bet and right? Now you look like a gambler 😏',
+        'Big bet, big win. I\'m mildly offended.',
+      ],
+      timeout: [
+        'Time\'s up. You could\'ve brewed chai in that time ⏱️',
+        'Asleep? The timer was running!',
+      ],
       intro: [
         "Let's place some bets. Let's see how smart you really are.",
         'Real or AI? Put your coins where your mouth is.',
@@ -211,16 +250,23 @@ export const T = {
         'Look closely. Hands, text, background… something is off.',
         'Place your bet and call it. The clock is ticking ⏱️',
         "Don't overthink it. Trust your gut.",
+        'Zoom in, find the detail. Or just guess 😌',
       ],
       right: [
         'Nice call—that earns you another coin.',
         "That's another coin for you. Nice work.",
         'Hmm. Sharp eyes.',
+        'Hm. Lucky, or did you actually look?',
+        'Fine, that one was yours. Don\'t get comfortable.',
+        'Sharp eyes. I\'m slightly annoyed.',
       ],
       wrong: [
         'No worries—AI got that round. Try the next one!',
         'That was a tricky one. Ready for the next round?',
         'Wrong. Try again with a smaller bet.',
+        'That one was sitting right there. Wow.',
+        'Coins gone. Quietly, like free Wi-Fi at a hostel.',
+        'The AI says thanks for the donation.',
       ],
     },
   },
@@ -312,6 +358,22 @@ export const T = {
     statAccuracy: 'सटीकता',
     shortcutsHint: '[1/2/3] दांव  •  [R / ←] असली  •  [A / →] AI  •  [Enter] अगला',
     dialogue: {
+      streak: [
+        'स्ट्रीक चल रही है… अब गलती मत करना 👀',
+        'हॉट स्ट्रीक है। देखते हैं कितनी चलती है।',
+      ],
+      bigLoss: [
+        'एक झटके में 10 कॉइन? हिम्मत थी, जवाब गलत था 💀',
+        'इतना कॉन्फिडेंस देखकर हँसी आ गई।',
+      ],
+      bigWin: [
+        '10 का दांव और सही?! अब तो जुआरी लगते हो 😏',
+        'बड़ा दांव, बड़ी जीत। मुझे थोड़ा बुरा लगा।',
+      ],
+      timeout: [
+        'समय ख़त्म। इतनी देर में तो चाय बन जाती ⏱️',
+        'सो गए क्या? टाइमर चल रहा था!',
+      ],
       intro: [
         'चलो दांव लगाते हैं। देखते हैं तुम कितने होशियार हो।',
         'असली या AI? कॉइन लगाकर बताओ।',
@@ -320,16 +382,23 @@ export const T = {
         'ध्यान से देखो। हाथ, लिखावट, बैकग्राउंड… कुछ तो गड़बड़ होगी।',
         'दांव लगाओ और बताओ। टाइमर चल रहा है ⏱️',
         'ज़्यादा मत सोचो। मन की सुनो।',
+        'ज़ूम करो, डिटेल पकड़ो। या अंदाज़ा लगाओ 😌',
       ],
       right: [
         'बहुत बढ़िया, सही जवाब! एक कॉइन तुम्हारा।',
         'वाह, एक और कॉइन तुम्हारा। शाबाश!',
         'हम्म, नज़र तेज़ है तुम्हारी।',
+        'हम्म, किस्मत थी या सच में देखा? 🤨',
+        'ठीक है, ये तुम्हारा रहा। ज़्यादा इतराओ मत।',
+        'नज़र तेज़ है तुम्हारी, मानना पड़ेगा।',
       ],
       wrong: [
         'कोई बात नहीं—AI ने यह राउंड जीता। अगली बार फिर कोशिश करो!',
         'यह राउंड थोड़ा मुश्किल था—अगले के लिए तैयार?',
         'गलत जवाब। अगली बार छोटा दांव आज़माओ।',
+        'अरे ये तो सामने ही था 😭',
+        'सिक्के गए, हॉस्टल की मेस की तरह, बिना बताए।',
+        'AI ने तुम्हें बना दिया।',
       ],
     },
   },
