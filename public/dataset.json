@@ -2,6 +2,7 @@
   "total": 100,
   "real_count": 50,
   "ai_count": 50,
+  "version": 1,
   "source": "naatee/genimage-subset-9",
   "source_url": "https://huggingface.co/datasets/naatee/genimage-subset-9",
   "source_license": "CC-BY-NC-SA-4.0",
