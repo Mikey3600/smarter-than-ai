@@ -23,7 +23,7 @@ class RateLimited(Exception): pass
 def load_env():
     p = os.path.join(ROOT, '.env')
     if os.path.exists(p):
-        for line in open(p):
+        for line in open(p, encoding='utf-8'):
             if '=' in line and not line.lstrip().startswith('#'):
                 k, v = line.strip().split('=', 1); os.environ.setdefault(k, v.strip().strip('"\''))
 
@@ -129,18 +129,18 @@ def encode(im):
     return b.getvalue()
 
 def verify(public):
-    d = json.load(open(os.path.join(public, 'dataset.json'))); im = d['images']; bad = []
+    d = json.load(open(os.path.join(public, 'dataset.json'), encoding='utf-8')); im = d['images']; bad = []
     ai = sum(1 for i in im if i['is_ai'])
     if ai != len(im) - ai: bad.append(f'unbalanced real={len(im) - ai} ai={ai}')
     bad += [f"missing {i['src']}" for i in im if not os.path.isfile(os.path.join(public, i['src'].lstrip('./')))]
     print(f"verify: {len(im)} images, real={len(im) - ai} ai={ai}, version={d.get('version')}", 'OK' if not bad else bad); return not bad
 
 def apply_rejected(public):
-    rej = set(json.load(open(os.path.join(ROOT, 'data', 'rejected.json'))))
-    p = os.path.join(public, 'dataset.json'); d = json.load(open(p)); n = 0
+    rej = set(json.load(open(os.path.join(ROOT, 'data', 'rejected.json'), encoding='utf-8')))
+    p = os.path.join(public, 'dataset.json'); d = json.load(open(p, encoding='utf-8')); n = 0
     for i in d['images']:
         if i.get('context_id') in rej and not i.get('rejected'): i['rejected'] = True; n += 1
-    d['version'] = d.get('version', 1) + (1 if n else 0); json.dump(d, open(p, 'w'), indent=2); print('marked rejected:', n)
+    d['version'] = d.get('version', 1) + (1 if n else 0); json.dump(d, open(p, 'w', encoding='utf-8'), indent=2); print('marked rejected:', n)
 
 def main():
     ap = argparse.ArgumentParser(); ap.add_argument('--pairs', type=int, default=0); ap.add_argument('--mock', action='store_true')
@@ -149,10 +149,10 @@ def main():
     if a.apply_rejected: return apply_rejected(pub)
     if a.report or not a.pairs: return sys.exit(0 if verify(pub) else 1)
     os.makedirs(os.path.join(pub, 'images'), exist_ok=True)
-    dpath = os.path.join(pub, 'dataset.json'); d = json.load(open(dpath)) if os.path.exists(dpath) else {'total': 0, 'real_count': 0, 'ai_count': 0, 'version': 0, 'images': []}
+    dpath = os.path.join(pub, 'dataset.json'); d = json.load(open(dpath, encoding='utf-8')) if os.path.exists(dpath) else {'total': 0, 'real_count': 0, 'ai_count': 0, 'version': 0, 'images': []}
     spath = os.path.join(ROOT, 'data', 'pipeline_state.json' if not a.mock else 'pipeline_state.mock.json')
-    st = json.load(open(spath)) if os.path.exists(spath) else {'done': [], 'fail': {}}
-    subjects = json.load(open(os.path.join(ROOT, 'scripts', 'subjects.json')))
+    st = json.load(open(spath, encoding='utf-8')) if os.path.exists(spath) else {'done': [], 'fail': {}}
+    subjects = json.load(open(os.path.join(ROOT, 'scripts', 'subjects.json'), encoding='utf-8'))
     src_fn = mock_real if a.mock else {'wikimedia': real_wikimedia, 'pexels': real_pexels}[os.environ.get('REAL_SOURCE', 'wikimedia')]
     prov = os.environ.get('AI_PROVIDER', 'pollinations'); ai_fn, delay = (mock_ai, 0) if a.mock else PROVIDERS[prov]
     used = {i.get('source_url') for i in d['images'] if i.get('source_url')}
@@ -197,8 +197,8 @@ def main():
             st['fail'][s['id']] = st['fail'].get(s['id'], 0) + 1; print('fail', s['id'], '-', e)
     d['total'] = len(d['images']); d['ai_count'] = sum(1 for i in d['images'] if i['is_ai']); d['real_count'] = d['total'] - d['ai_count']
     if made: d['version'] = d.get('version', 0) + 1
-    json.dump(d, open(dpath, 'w'), indent=2); json.dump(st, open(spath, 'w'), indent=1)
-    with open(os.path.join(pub, 'credits.txt'), 'w') as f:
+    json.dump(d, open(dpath, 'w', encoding='utf-8'), indent=2); json.dump(st, open(spath, 'w', encoding='utf-8'), indent=1)
+    with open(os.path.join(pub, 'credits.txt'), 'w', encoding='utf-8') as f:
         f.write(f"Base set: {d.get('source', 'n/a')} ({d.get('source_license', '')}) {d.get('source_url', '')}\n\nAdded real photos\n\n")
         for i in d['images']:
             if i.get('author'): f.write(f"{i['context']}: {i['author']} - {i['license']} - {i['source_url']}\n")
