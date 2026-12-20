@@ -1,0 +1,25 @@
+# PROGRESS (updated every step)
+Base: main @ 6f672b5 | Active branch: phase1-delivery
+## Environment: shell=yes build=yes tests=yes (vitest) push=yes (gh api for PRs; GraphQL blocked) | headless Chrome+playwright available
+## Baseline: 4 test files, 28 tests pass; build OK (main chunk ~89 KB gzip)
+## Findings (short)
+- Remote branches harder-hooky-game / game-v2 no longer exist on origin; their work is already in main (PR #2). Nothing to ask.
+- main REMOVED the PWA service worker (27b1fef): vite-plugin-pwa no longer in vite.config.js, main.jsx unregisters SWs and clears caches. So P1.2/P1.3 (PWA config / SW update checks) are N/A; freshness is solved with HTTP headers + no-cache dataset fetch instead.
+- No vercel.json, no favicon/manifest/icons in public/ -> the 404s.
+- Dataset: public/dataset.json, 100 entries (50 real/50 AI), 256x256 hashed JPEGs, no `version` field, no per-image difficulty. 100 legacy images (ai_generated_*, real_*) unused in public/images; 46 are >150 KB (report only). public/ = 18 MB.
+- Classic: makeTieredDeck(list)(level) in gameLogic (plain shuffle; difficulty tiers only if images have `difficulty`). Duel: buildPairs by context_id + makeDeck, Math.random order (not seeded). Daily: dailySet(images, dateKey) seeded by date only (no dataset version, no difficulty mix).
+- `data/rejected.json` exists but the game code does NOT read it (P3 must wire it).
+- localStorage keys: real_or_ai_game_v2, real_or_ai_runs_v2, real_or_ai_daily_v1, real_or_ai_lang, real_or_ai_muted.
+- 3D: Scene3D.canUse3D (reduced motion / ?no3d / no WebGL), deferred 1.2s; background skipped when hardwareConcurrency<=4. Fallback to 2D mascot exists (6f672b5).
+- Analytics: track('round', {id, correct, bet, mode, level}) in App.answer.
+## Checklist
+- [x] P0 orientation
+- [ ] P1.1 vercel.json headers
+- [ ] P1.2/P1.3 SKIPPED (no service worker on main by design)
+- [ ] P1.4 dataset version field + no-cache fetch
+- [ ] P1.5 preload 2 / retry once / slow hint
+- [ ] P1.6 icons + manifest link
+- [ ] P1.7 verify
+## Untested / needs me
+- Real-device checks; Vercel preview behaviour.
+## IDEAS (not built)
