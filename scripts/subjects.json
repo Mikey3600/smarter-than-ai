@@ -118,5 +118,950 @@
   "real_query": "snowy street parked cars",
   "ai_prompt": "snowy residential street with parked cars, dusk, phone photo",
   "scene": ""
+ },
+ {
+  "id": "masala-dosa-on-a-steel-plate",
+  "category": "food",
+  "real_query": "masala dosa on a steel plate",
+  "ai_prompt": "masala dosa on a steel plate, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "bowl-of-ramen-with-chopsticks",
+  "category": "food",
+  "real_query": "bowl of ramen with chopsticks",
+  "ai_prompt": "bowl of ramen with chopsticks, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "street-samosas-in-a-paper-bag",
+  "category": "food",
+  "real_query": "street samosas in a paper bag",
+  "ai_prompt": "street samosas in a paper bag, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "bowl-of-tomato-soup-and-bread",
+  "category": "food",
+  "real_query": "bowl of tomato soup and bread",
+  "ai_prompt": "bowl of tomato soup and bread, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "pizza-slice-on-a-paper-plate",
+  "category": "food",
+  "real_query": "pizza slice on a paper plate",
+  "ai_prompt": "pizza slice on a paper plate, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "plate-of-fried-rice",
+  "category": "food",
+  "real_query": "plate of fried rice",
+  "ai_prompt": "plate of fried rice, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "fresh-mangoes-in-a-basket",
+  "category": "food",
+  "real_query": "fresh mangoes in a basket",
+  "ai_prompt": "fresh mangoes in a basket, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "half-eaten-sandwich-on-a-desk",
+  "category": "food",
+  "real_query": "half-eaten sandwich on a desk",
+  "ai_prompt": "half-eaten sandwich on a desk, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "chai-in-a-glass-cup",
+  "category": "food",
+  "real_query": "chai in a glass cup",
+  "ai_prompt": "chai in a glass cup, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "bowl-of-cereal-with-milk",
+  "category": "food",
+  "real_query": "bowl of cereal with milk",
+  "ai_prompt": "bowl of cereal with milk, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "street-momos-with-chutney",
+  "category": "food",
+  "real_query": "street momos with chutney",
+  "ai_prompt": "street momos with chutney, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "baked-bread-loaves-on-a-rack",
+  "category": "food",
+  "real_query": "baked bread loaves on a rack",
+  "ai_prompt": "baked bread loaves on a rack, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "plate-of-pasta-with-fork",
+  "category": "food",
+  "real_query": "plate of pasta with fork",
+  "ai_prompt": "plate of pasta with fork, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "fruit-salad-in-a-bowl",
+  "category": "food",
+  "real_query": "fruit salad in a bowl",
+  "ai_prompt": "fruit salad in a bowl, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "pot-of-curry-on-a-stove",
+  "category": "food",
+  "real_query": "pot of curry on a stove",
+  "ai_prompt": "pot of curry on a stove, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "narrow-lane-with-hanging-laundry",
+  "category": "street",
+  "real_query": "narrow lane with hanging laundry",
+  "ai_prompt": "narrow lane with hanging laundry, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "rainy-street-with-parked-scooters",
+  "category": "street",
+  "real_query": "rainy street with parked scooters",
+  "ai_prompt": "rainy street with parked scooters, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "empty-bus-stop-at-dusk",
+  "category": "street",
+  "real_query": "empty bus stop at dusk",
+  "ai_prompt": "empty bus stop at dusk, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "corner-shop-with-handwritten-signs",
+  "category": "street",
+  "real_query": "corner shop with handwritten signs",
+  "ai_prompt": "corner shop with handwritten signs, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "street-vendor-cart-with-umbrellas",
+  "category": "street",
+  "real_query": "street vendor cart with umbrellas",
+  "ai_prompt": "street vendor cart with umbrellas, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "zebra-crossing-on-a-quiet-road",
+  "category": "street",
+  "real_query": "zebra crossing on a quiet road",
+  "ai_prompt": "zebra crossing on a quiet road, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "tea-stall-at-a-roadside",
+  "category": "street",
+  "real_query": "tea stall at a roadside",
+  "ai_prompt": "tea stall at a roadside, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "crowded-market-alley-without-close-faces",
+  "category": "street",
+  "real_query": "crowded market alley without close faces",
+  "ai_prompt": "crowded market alley without close faces, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "old-tram-on-a-city-street",
+  "category": "street",
+  "real_query": "old tram on a city street",
+  "ai_prompt": "old tram on a city street, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "pedestrian-bridge-over-a-highway",
+  "category": "street",
+  "real_query": "pedestrian bridge over a highway",
+  "ai_prompt": "pedestrian bridge over a highway, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "graffiti-wall-in-an-alley",
+  "category": "street",
+  "real_query": "graffiti wall in an alley",
+  "ai_prompt": "graffiti wall in an alley, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "closed-shutter-shops-at-night",
+  "category": "street",
+  "real_query": "closed shutter shops at night",
+  "ai_prompt": "closed shutter shops at night, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "autorickshaws-lined-up-on-a-street",
+  "category": "street",
+  "real_query": "autorickshaws lined up on a street",
+  "ai_prompt": "autorickshaws lined up on a street, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "puddle-reflecting-street-lights",
+  "category": "street",
+  "real_query": "puddle reflecting street lights",
+  "ai_prompt": "puddle reflecting street lights, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "footpath-with-fallen-leaves",
+  "category": "street",
+  "real_query": "footpath with fallen leaves",
+  "ai_prompt": "footpath with fallen leaves, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "messy-student-desk-with-laptop",
+  "category": "rooms",
+  "real_query": "messy student desk with laptop",
+  "ai_prompt": "messy student desk with laptop, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "bedroom-with-unmade-bed-morning-light",
+  "category": "rooms",
+  "real_query": "bedroom with unmade bed morning light",
+  "ai_prompt": "bedroom with unmade bed morning light, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "kitchen-counter-with-dishes",
+  "category": "rooms",
+  "real_query": "kitchen counter with dishes",
+  "ai_prompt": "kitchen counter with dishes, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "cluttered-bookshelf",
+  "category": "rooms",
+  "real_query": "cluttered bookshelf",
+  "ai_prompt": "cluttered bookshelf, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "hostel-corridor-with-doors",
+  "category": "rooms",
+  "real_query": "hostel corridor with doors",
+  "ai_prompt": "hostel corridor with doors, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "living-room-sofa-with-blanket",
+  "category": "rooms",
+  "real_query": "living room sofa with blanket",
+  "ai_prompt": "living room sofa with blanket, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "bathroom-sink-with-toothbrushes",
+  "category": "rooms",
+  "real_query": "bathroom sink with toothbrushes",
+  "ai_prompt": "bathroom sink with toothbrushes, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "wardrobe-half-open-with-clothes",
+  "category": "rooms",
+  "real_query": "wardrobe half open with clothes",
+  "ai_prompt": "wardrobe half open with clothes, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "study-table-with-lamp-at-night",
+  "category": "rooms",
+  "real_query": "study table with lamp at night",
+  "ai_prompt": "study table with lamp at night, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "balcony-with-plants-and-chairs",
+  "category": "rooms",
+  "real_query": "balcony with plants and chairs",
+  "ai_prompt": "balcony with plants and chairs, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "empty-classroom-with-benches",
+  "category": "rooms",
+  "real_query": "empty classroom with benches",
+  "ai_prompt": "empty classroom with benches, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "library-aisle-with-shelves",
+  "category": "rooms",
+  "real_query": "library aisle with shelves",
+  "ai_prompt": "library aisle with shelves, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "office-cubicles-empty",
+  "category": "rooms",
+  "real_query": "office cubicles empty",
+  "ai_prompt": "office cubicles empty, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "staircase-in-an-old-building",
+  "category": "rooms",
+  "real_query": "staircase in an old building",
+  "ai_prompt": "staircase in an old building, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "dining-table-set-for-dinner",
+  "category": "rooms",
+  "real_query": "dining table set for dinner",
+  "ai_prompt": "dining table set for dinner, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "stray-dog-sleeping-on-pavement",
+  "category": "animals",
+  "real_query": "stray dog sleeping on pavement",
+  "ai_prompt": "stray dog sleeping on pavement, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "cat-on-a-windowsill",
+  "category": "animals",
+  "real_query": "cat on a windowsill",
+  "ai_prompt": "cat on a windowsill, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "cow-standing-in-a-street",
+  "category": "animals",
+  "real_query": "cow standing in a street",
+  "ai_prompt": "cow standing in a street, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "pigeons-on-a-rooftop",
+  "category": "animals",
+  "real_query": "pigeons on a rooftop",
+  "ai_prompt": "pigeons on a rooftop, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "goat-in-a-village-yard",
+  "category": "animals",
+  "real_query": "goat in a village yard",
+  "ai_prompt": "goat in a village yard, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "crow-on-a-wire",
+  "category": "animals",
+  "real_query": "crow on a wire",
+  "ai_prompt": "crow on a wire, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "puppy-on-a-doormat",
+  "category": "animals",
+  "real_query": "puppy on a doormat",
+  "ai_prompt": "puppy on a doormat, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "horse-in-a-field",
+  "category": "animals",
+  "real_query": "horse in a field",
+  "ai_prompt": "horse in a field, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "squirrel-on-a-tree-trunk",
+  "category": "animals",
+  "real_query": "squirrel on a tree trunk",
+  "ai_prompt": "squirrel on a tree trunk, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "ducks-on-a-pond",
+  "category": "animals",
+  "real_query": "ducks on a pond",
+  "ai_prompt": "ducks on a pond, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "butterfly-on-a-flower",
+  "category": "animals",
+  "real_query": "butterfly on a flower",
+  "ai_prompt": "butterfly on a flower, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "bee-on-a-yellow-flower",
+  "category": "animals",
+  "real_query": "bee on a yellow flower",
+  "ai_prompt": "bee on a yellow flower, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "parrot-on-a-branch",
+  "category": "animals",
+  "real_query": "parrot on a branch",
+  "ai_prompt": "parrot on a branch, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "fish-in-a-small-aquarium",
+  "category": "animals",
+  "real_query": "fish in a small aquarium",
+  "ai_prompt": "fish in a small aquarium, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "hens-in-a-coop",
+  "category": "animals",
+  "real_query": "hens in a coop",
+  "ai_prompt": "hens in a coop, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "misty-hills-at-sunrise",
+  "category": "nature",
+  "real_query": "misty hills at sunrise",
+  "ai_prompt": "misty hills at sunrise, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "river-bank-with-pebbles",
+  "category": "nature",
+  "real_query": "river bank with pebbles",
+  "ai_prompt": "river bank with pebbles, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "forest-path-in-monsoon",
+  "category": "nature",
+  "real_query": "forest path in monsoon",
+  "ai_prompt": "forest path in monsoon, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "waterfall-in-green-hills",
+  "category": "nature",
+  "real_query": "waterfall in green hills",
+  "ai_prompt": "waterfall in green hills, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "lake-with-small-boat",
+  "category": "nature",
+  "real_query": "lake with small boat",
+  "ai_prompt": "lake with small boat, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "sand-dunes-at-noon",
+  "category": "nature",
+  "real_query": "sand dunes at noon",
+  "ai_prompt": "sand dunes at noon, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "paddy-field-with-clouds",
+  "category": "nature",
+  "real_query": "paddy field with clouds",
+  "ai_prompt": "paddy field with clouds, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "snowy-pine-trees",
+  "category": "nature",
+  "real_query": "snowy pine trees",
+  "ai_prompt": "snowy pine trees, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "rocky-coastline-waves",
+  "category": "nature",
+  "real_query": "rocky coastline waves",
+  "ai_prompt": "rocky coastline waves, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "banyan-tree-roots",
+  "category": "nature",
+  "real_query": "banyan tree roots",
+  "ai_prompt": "banyan tree roots, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "sunflower-field",
+  "category": "nature",
+  "real_query": "sunflower field",
+  "ai_prompt": "sunflower field, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "cloudy-mountain-road",
+  "category": "nature",
+  "real_query": "cloudy mountain road",
+  "ai_prompt": "cloudy mountain road, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "dry-leaves-on-grass",
+  "category": "nature",
+  "real_query": "dry leaves on grass",
+  "ai_prompt": "dry leaves on grass, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "pond-with-lotus-flowers",
+  "category": "nature",
+  "real_query": "pond with lotus flowers",
+  "ai_prompt": "pond with lotus flowers, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "stormy-sky-over-a-field",
+  "category": "nature",
+  "real_query": "stormy sky over a field",
+  "ai_prompt": "stormy sky over a field, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "old-wristwatch-on-a-table",
+  "category": "objects",
+  "real_query": "old wristwatch on a table",
+  "ai_prompt": "old wristwatch on a table, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "pair-of-worn-sneakers",
+  "category": "objects",
+  "real_query": "pair of worn sneakers",
+  "ai_prompt": "pair of worn sneakers, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "bicycle-leaning-on-a-wall",
+  "category": "objects",
+  "real_query": "bicycle leaning on a wall",
+  "ai_prompt": "bicycle leaning on a wall, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "stack-of-books-with-a-mug",
+  "category": "objects",
+  "real_query": "stack of books with a mug",
+  "ai_prompt": "stack of books with a mug, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "rusty-padlock-on-a-gate",
+  "category": "objects",
+  "real_query": "rusty padlock on a gate",
+  "ai_prompt": "rusty padlock on a gate, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "backpack-on-a-chair",
+  "category": "objects",
+  "real_query": "backpack on a chair",
+  "ai_prompt": "backpack on a chair, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "headphones-on-a-desk",
+  "category": "objects",
+  "real_query": "headphones on a desk",
+  "ai_prompt": "headphones on a desk, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "bunch-of-keys-on-a-hook",
+  "category": "objects",
+  "real_query": "bunch of keys on a hook",
+  "ai_prompt": "bunch of keys on a hook, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "cracked-phone-screen-on-a-table",
+  "category": "objects",
+  "real_query": "cracked phone screen on a table",
+  "ai_prompt": "cracked phone screen on a table, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "umbrella-by-a-doorway",
+  "category": "objects",
+  "real_query": "umbrella by a doorway",
+  "ai_prompt": "umbrella by a doorway, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "old-typewriter",
+  "category": "objects",
+  "real_query": "old typewriter",
+  "ai_prompt": "old typewriter, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "cricket-bat-and-ball-on-grass",
+  "category": "objects",
+  "real_query": "cricket bat and ball on grass",
+  "ai_prompt": "cricket bat and ball on grass, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "guitar-leaning-on-a-sofa",
+  "category": "objects",
+  "real_query": "guitar leaning on a sofa",
+  "ai_prompt": "guitar leaning on a sofa, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "coins-in-an-open-palm-glove-free-tray",
+  "category": "objects",
+  "real_query": "coins in an open palm glove-free tray",
+  "ai_prompt": "coins in an open palm glove-free tray, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "candles-on-a-table",
+  "category": "objects",
+  "real_query": "candles on a table",
+  "ai_prompt": "candles on a table, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "parked-motorcycle-on-a-street",
+  "category": "vehicles",
+  "real_query": "parked motorcycle on a street",
+  "ai_prompt": "parked motorcycle on a street, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "bus-at-a-station-platform",
+  "category": "vehicles",
+  "real_query": "bus at a station platform",
+  "ai_prompt": "bus at a station platform, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "truck-on-a-highway-shoulder",
+  "category": "vehicles",
+  "real_query": "truck on a highway shoulder",
+  "ai_prompt": "truck on a highway shoulder, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "auto-rickshaw-in-rain",
+  "category": "vehicles",
+  "real_query": "auto rickshaw in rain",
+  "ai_prompt": "auto rickshaw in rain, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "cycle-rickshaw-waiting",
+  "category": "vehicles",
+  "real_query": "cycle rickshaw waiting",
+  "ai_prompt": "cycle rickshaw waiting, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "train-arriving-at-a-platform",
+  "category": "vehicles",
+  "real_query": "train arriving at a platform",
+  "ai_prompt": "train arriving at a platform, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "boat-at-a-river-jetty",
+  "category": "vehicles",
+  "real_query": "boat at a river jetty",
+  "ai_prompt": "boat at a river jetty, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "scooter-under-a-tree",
+  "category": "vehicles",
+  "real_query": "scooter under a tree",
+  "ai_prompt": "scooter under a tree, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "tractor-in-a-field",
+  "category": "vehicles",
+  "real_query": "tractor in a field",
+  "ai_prompt": "tractor in a field, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "old-car-covered-with-dust",
+  "category": "vehicles",
+  "real_query": "old car covered with dust",
+  "ai_prompt": "old car covered with dust, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "metro-train-interior-empty",
+  "category": "vehicles",
+  "real_query": "metro train interior empty",
+  "ai_prompt": "metro train interior empty, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "cargo-ship-in-a-harbour",
+  "category": "vehicles",
+  "real_query": "cargo ship in a harbour",
+  "ai_prompt": "cargo ship in a harbour, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "bicycles-in-a-rack",
+  "category": "vehicles",
+  "real_query": "bicycles in a rack",
+  "ai_prompt": "bicycles in a rack, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "ambulance-parked-outside",
+  "category": "vehicles",
+  "real_query": "ambulance parked outside",
+  "ai_prompt": "ambulance parked outside, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "airplane-wing-view-through-window",
+  "category": "vehicles",
+  "real_query": "airplane wing view through window",
+  "ai_prompt": "airplane wing view through window, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "kirana-store-shelves",
+  "category": "shops",
+  "real_query": "kirana store shelves",
+  "ai_prompt": "kirana store shelves, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "vegetable-stall-with-scales",
+  "category": "shops",
+  "real_query": "vegetable stall with scales",
+  "ai_prompt": "vegetable stall with scales, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "bakery-display-counter",
+  "category": "shops",
+  "real_query": "bakery display counter",
+  "ai_prompt": "bakery display counter, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "pharmacy-shop-front",
+  "category": "shops",
+  "real_query": "pharmacy shop front",
+  "ai_prompt": "pharmacy shop front, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "stationery-shop-shelves",
+  "category": "shops",
+  "real_query": "stationery shop shelves",
+  "ai_prompt": "stationery shop shelves, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "fruit-juice-stall",
+  "category": "shops",
+  "real_query": "fruit juice stall",
+  "ai_prompt": "fruit juice stall, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "sweet-shop-trays-of-mithai",
+  "category": "shops",
+  "real_query": "sweet shop trays of mithai",
+  "ai_prompt": "sweet shop trays of mithai, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "barber-shop-chairs-empty",
+  "category": "shops",
+  "real_query": "barber shop chairs empty",
+  "ai_prompt": "barber shop chairs empty, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "hardware-store-tools-hanging",
+  "category": "shops",
+  "real_query": "hardware store tools hanging",
+  "ai_prompt": "hardware store tools hanging, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "bookstore-window-display",
+  "category": "shops",
+  "real_query": "bookstore window display",
+  "ai_prompt": "bookstore window display, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "flower-stall-with-garlands",
+  "category": "shops",
+  "real_query": "flower stall with garlands",
+  "ai_prompt": "flower stall with garlands, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "tailor-shop-with-fabric-rolls",
+  "category": "shops",
+  "real_query": "tailor shop with fabric rolls",
+  "ai_prompt": "tailor shop with fabric rolls, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "mobile-accessories-shop",
+  "category": "shops",
+  "real_query": "mobile accessories shop",
+  "ai_prompt": "mobile accessories shop, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "spice-market-sacks",
+  "category": "shops",
+  "real_query": "spice market sacks",
+  "ai_prompt": "spice market sacks, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "tea-shop-kettle-on-flame",
+  "category": "shops",
+  "real_query": "tea shop kettle on flame",
+  "ai_prompt": "tea shop kettle on flame, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "railway-platform-bench",
+  "category": "places",
+  "real_query": "railway platform bench",
+  "ai_prompt": "railway platform bench, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "temple-courtyard-at-dawn",
+  "category": "places",
+  "real_query": "temple courtyard at dawn",
+  "ai_prompt": "temple courtyard at dawn, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "old-fort-wall",
+  "category": "places",
+  "real_query": "old fort wall",
+  "ai_prompt": "old fort wall, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "college-campus-lawn",
+  "category": "places",
+  "real_query": "college campus lawn",
+  "ai_prompt": "college campus lawn, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "empty-swimming-pool",
+  "category": "places",
+  "real_query": "empty swimming pool",
+  "ai_prompt": "empty swimming pool, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "village-well",
+  "category": "places",
+  "real_query": "village well",
+  "ai_prompt": "village well, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "construction-site-scaffolding",
+  "category": "places",
+  "real_query": "construction site scaffolding",
+  "ai_prompt": "construction site scaffolding, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "rooftop-water-tanks",
+  "category": "places",
+  "real_query": "rooftop water tanks",
+  "ai_prompt": "rooftop water tanks, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "abandoned-building-window",
+  "category": "places",
+  "real_query": "abandoned building window",
+  "ai_prompt": "abandoned building window, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "cricket-ground-empty-stands",
+  "category": "places",
+  "real_query": "cricket ground empty stands",
+  "ai_prompt": "cricket ground empty stands, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "bridge-over-a-river",
+  "category": "places",
+  "real_query": "bridge over a river",
+  "ai_prompt": "bridge over a river, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "petrol-pump-at-night",
+  "category": "places",
+  "real_query": "petrol pump at night",
+  "ai_prompt": "petrol pump at night, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "railway-crossing-barrier",
+  "category": "places",
+  "real_query": "railway crossing barrier",
+  "ai_prompt": "railway crossing barrier, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "hospital-corridor",
+  "category": "places",
+  "real_query": "hospital corridor",
+  "ai_prompt": "hospital corridor, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
+ },
+ {
+  "id": "airport-gate-seats-empty",
+  "category": "places",
+  "real_query": "airport gate seats empty",
+  "ai_prompt": "airport gate seats empty, candid handheld phone photo, natural lighting, slight grain, imperfect framing, no text, no logos",
+  "scene": ""
  }
 ]

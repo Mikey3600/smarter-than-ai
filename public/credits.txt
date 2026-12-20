@@ -1,0 +1,6 @@
+Base set: naatee/genimage-subset-9 (CC-BY-NC-SA-4.0) https://huggingface.co/datasets/naatee/genimage-subset-9
+Licence: https://creativecommons.org/licenses/by-nc-sa/4.0/ (non-commercial use only)
+
+Added real photos
+
+(none yet)

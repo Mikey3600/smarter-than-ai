@@ -7,3 +7,4 @@ dist-ssr
 .env
 data/manual/*_real.*
 data/manual/*_ai.*
+data/pipeline_state.mock.json

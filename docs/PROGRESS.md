@@ -42,3 +42,15 @@ P3.A (after): Classic = makeClassicDeck (difficulty weights by level, seen-id hi
 - Duel has no 2-player feature in code; "shared seed" = deterministic sequence for a given seed (URL ?duel=SEED). No UI added.
 - [x] P3.A + P3.C game side (tests: 33 pass), analytics event now has imageId, guess, correct, bet, timeMs, level (+ id, mode).
 - [x] i18n seenAll x3
+- [x] P3.B pipeline: scripts/auto_pipeline.py (resumable state data/pipeline_state.json, retries, stops cleanly on 429, never repeats a subject, subjects.json now 155 entries, Wikimedia [CC0/PD/CC-BY, <2022, >=1024px, landscape] + Pexels sources, adapters pollinations/gemini/fal/hf, 2 AI variants -> pick closest sharpness to the real photo and reject mirror-symmetric ones, WebP 800x600 <120KB, no metadata, dHash dedupe, hashed names, version bump, 50/50 verify, per-image credits + public/credits.txt linked in footer, heuristic difficulty 1-3, added_on stamp).
+- Provider docs checked (web search, Dec 2026): Pollinations generation now needs a key from enter.pollinations.ai (legacy anonymous endpoint is rate-limited/unreliable); Gemini image models are NOT on the free tier (limit 0). fal.ai / Hugging Face need keys/credits. Limits not guessed.
+- [x] P3.B.8 offline MOCK test of 3 pairs (+ resume for 3 more) passed with synthetic images into /tmp only. LIVE test with real providers: BLOCKED (sandbox cannot reach Wikimedia/Pexels/AI hosts). Adapters and Wikimedia parsing are UNTESTED against live APIs.
+- [x] review.html now reviews dataset.json by context_id; `--apply-rejected` marks rejected pairs; game + daily + duel + classic skip `rejected:true` (verified by tests). Existing data/rejected.json (pair_ids from old pairs flow) is []. 
+- [x] check_dataset.py: pair-level format/size parity, webp ok, >150KB warning, optional path arg.
+- [ ] Detector-based difficulty: NEEDS YOU (ask: download a detector < 500 MB? default: heuristic sharpness gap is used).
+- [ ] P3.D: no images generated/committed. public/ = ~18 MB now (100 legacy unused images ~16 MB could be removed). Ask before committing any generated images (limit ~60 MB).
+- [ ] P3.E fiction polish: not done (optional, budget).
+## Untested / needs me (final)
+- Live pipeline run (needs .env: REAL_SOURCE, PEXELS_API_KEY, AI_PROVIDER + POLLINATIONS_API_KEY | GEMINI_API_KEY (paid) | FAL_KEY | HF_TOKEN); real-device checks; CLS; modals at small width; Vercel previews.
+## IDEAS (not built)
+- Unsplash source; per-image credit UI; two-player Duel with shared seed UI; remove 100 unused legacy images; replace 256px legacy set once new pairs exist.

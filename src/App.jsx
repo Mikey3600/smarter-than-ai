@@ -476,7 +476,8 @@ export default function App() {
         {meta && (
           <footer className="w-full shrink-0 truncate text-center font-mono text-[10px] leading-4 text-neutral-600">
             Photos: <a className="underline" href={meta.source_url} target="_blank" rel="noreferrer">{meta.source}</a> ·{' '}
-            <a className="underline" href={meta.license_url} target="_blank" rel="noreferrer">{meta.license}</a> · non-commercial use
+            <a className="underline" href={meta.license_url} target="_blank" rel="noreferrer">{meta.license}</a> · non-commercial use ·{' '}
+            <a className="underline" href="/credits.txt" target="_blank" rel="noreferrer">credits</a>
           </footer>
         )}
       </main>
