@@ -1,3 +1,4 @@
+import { usePageVisible } from '../utils/useVisible';
 import { useRef, useMemo } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 
@@ -29,9 +30,10 @@ function Plane({ mood, streak }) {
 
 // Fixed full-screen shader behind the UI. Mood tints it; streak intensifies it.
 export default function ShaderBG({ mood, streak }) {
+  const visible = usePageVisible();
   return (
     <div className="fixed inset-0 -z-10 pointer-events-none" aria-hidden="true">
-      <Canvas dpr={0.5} gl={{ antialias: false, powerPreference: 'low-power' }} camera={{ position: [0, 0, 1] }}>
+      <Canvas frameloop={visible ? 'always' : 'never'} dpr={0.5} gl={{ antialias: false, powerPreference: 'low-power' }} camera={{ position: [0, 0, 1] }}>
         <Plane mood={mood} streak={streak} />
       </Canvas>
     </div>

@@ -1,3 +1,4 @@
+import { usePageVisible } from '../utils/useVisible';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 
@@ -87,14 +88,15 @@ function CanvasLifecycle({ onReady, onError, onContextLost, onContextRestored })
 }
 
 export default function Robot3D({ mood = 'idle', streak = 0, onReady, onError }) {
+  const visible = usePageVisible();
   const [contextLost, setContextLost] = useState(false);
   const handleContextLost = useCallback(() => setContextLost(true), []);
   const handleContextRestored = useCallback(() => setContextLost(false), []);
   const onCreated = useCallback(({ gl }) => gl.setClearColor(0x000000, 0), []);
 
   return (
-    <div className="w-20 h-20 shrink-0" style={{ visibility: contextLost ? 'hidden' : 'visible' }}>
-      <Canvas dpr={[1, 1.25]} camera={{ position: [0, 0.2, 4.2], fov: 38 }} gl={{ antialias: false, alpha: true, powerPreference: 'low-power' }}
+    <div className="w-full h-full" style={{ visibility: contextLost ? 'hidden' : 'visible' }}>
+      <Canvas frameloop={visible ? 'always' : 'never'} dpr={[1, 1.25]} camera={{ position: [0, 0.2, 4.2], fov: 38 }} gl={{ antialias: false, alpha: true, powerPreference: 'low-power' }}
         onCreated={onCreated}>
         <CanvasLifecycle
           onReady={onReady}
